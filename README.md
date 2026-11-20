@@ -28,12 +28,14 @@
 
 ## 仓库结构
 
+`gazebo/` 对应本仓库原来的 `teleaqua-resources/` 目录，仅调整名称以便与 `stonefish/` 对照。旧文档或历史记录中提到的 `teleaqua-resources`，在当前仓库中对应 `gazebo/`。
+
 ```text
 TeleaquaH4Z_ros_ws/
 ├── src/                              ROS 2 工作区源码
 │   ├── px4_msgs/                     PX4 消息定义
 │   └── teleh4z_manager/              模式管理与推进器控制包
-├── gazebo/                Gazebo/PX4 外部资源
+├── gazebo/                           Gazebo/PX4 外部资源
 │   ├── models/                       H4Z/H8 模型、原始 DAE/STL、纹理
 │   ├── worlds/                       playground 等水池场景
 │   ├── plugins/                      浮力、水动力、混合空气桨、双向水推插件

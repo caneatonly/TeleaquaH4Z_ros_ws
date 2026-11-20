@@ -1,222 +1,192 @@
-# TeleH4Z 双仿真工程
+# TeleH4Z 空水两栖机器人仿真工作区
 
-本分支包含 Gazebo/PX4/ROS 2 工作区和 `stonefish/` 完整工程。
+本仓库在 `clj` 分支维护 TeleH4Z 的两套仿真工程：**Gazebo Harmonic + PX4 + ROS 2 Humble**，以及基于 **Stonefish** 修改的跨介质仿真工程。内容包括机器人模型、推进器与水动力实现、空水模式管理、电脑手柄控制、实验脚本和研究记录；Gazebo 部分同时保留 TeleaquaH8 的模型与配置。
 
-- [仓库所有目录与功能说明](docs/repository_overview.md)
-- [Stonefish 手柄控制使用说明](docs/stonefish_gamepad.md)
-- [Stonefish 版本整理与来源](docs/stonefish_version_resolution.md)
-- [Stonefish 本次验证记录](docs/stonefish_validation.md)
-- [Gazebo 环境与 QGC 手柄说明](环境搭建指南.md)
+两套工程分别构建和运行。Gazebo 使用 QGroundControl/PX4 接收手柄输入，Stonefish 手柄场景通过 SDL 直接读取电脑手柄。这里的手柄控制指电脑游戏手柄，不包含 315 MHz 实体遥控器接入。
 
-Stonefish 与 Gazebo 分别构建和运行；Stonefish 已加入 `COLCON_IGNORE`。Gazebo 两份 ROS 2 包的差异及构建前同步步骤见仓库总览第 4 节。
+## 文档导航
 
----
+| 需要做什么 | 阅读文档 |
+|---|---|
+| 运行 Stonefish 手柄演示，查看安装、启动、按钮和排障步骤 | [Stonefish 手柄控制使用说明](docs/stonefish_gamepad.md) |
+| 部署 Gazebo/PX4，使用 QGC 手柄和空水切换 | [Gazebo 环境搭建指南](环境搭建指南.md) |
+| 查询所有目录的详细职责与两套控制链路 | [仓库详细总览](docs/repository_overview.md) |
+| 查询 Stonefish 分支取舍、代码来源与导入范围 | [Stonefish 版本整理记录](docs/stonefish_version_resolution.md) |
+| 查询本次已完成和未完成的验证 | [Stonefish 验证记录](docs/stonefish_validation.md) |
+| 查询 Gazebo 执行器、模式和 topic 约定 | [TeleH4Z 模型接口约定](teleaqua-resources/models/teleh4z/TELEH4Z_CONTRACT.md) |
 
-# TeleaquaH4Z 仿真工作区
+## 两套仿真工程
 
-本仓库用于维护 TeleaquaH4Z / TeleaquaH8 在 **PX4 + Gazebo Harmonic + ROS 2 Humble** 场景中的仿真代码与资源。当前仓库同时包含 ROS 2 workspace 和 Gazebo/PX4 外部资源：
-
-- 根目录是 ROS 2 workspace，主要提供 TeleH4Z 模式管理、手柄映射、水下推进器控制和 PX4 消息接口。
-- `teleaqua-resources/` 存放 Gazebo 模型、世界文件、自定义插件、PX4 airframe、实验脚本和一键启动脚本。
-
-> [!TIP]
-> 新电脑部署、Docker 启动、插件编译、PX4/ROS 2 启动流程请优先阅读 [环境搭建指南.md](环境搭建指南.md)。
-
-## 快速启动
-
-一键启动脚本在 **宿主机** 执行，进入的是本仓库中的 `teleaqua-resources/` 目录。脚本会自动检查并启动 `teleh4z-sim` 容器，再在容器内启动 Gazebo、PX4 和 ROS 2 相关进程，因此不需要先手动进入容器。
-
-> 启动脚本会把宿主机的 `TeleaquaH4Z_ros_ws/teleaqua-resources` 作为容器内 `/home/user/external` 使用；根目录 workspace 通常挂载为容器内 `/home/user/ros2_ws`。
-
-一键启动 TeleH4Z 仿真：
-
-```bash
-cd "$HOME/TeleaquaH4Z_ros_ws/teleaqua-resources"
-./scripts/start_sim.sh
-```
-
-一键启动 TeleH4Z 仿真并自动打开 QGroundControl 手柄控制链路：
-
-```bash
-cd "$HOME/TeleaquaH4Z_ros_ws/teleaqua-resources"
-./scripts/start_sim_gamepad.sh
-```
-
-如果只是调试 ROS 2 节点，不希望每次重新编译插件：
-
-```bash
-cd "$HOME/TeleaquaH4Z_ros_ws/teleaqua-resources"
-SKIP_PLUGIN_BUILD=1 ./scripts/start_sim.sh
-```
+| 项目 | Gazebo / PX4 | Stonefish |
+|---|---|---|
+| 主要用途 | PX4 接入、空水模式与机臂管理、手柄操作、跨域实验 | 跨介质推进与水动力研究、手柄演示、控制和动力学实验 |
+| 主要目录 | `src/`、`teleaqua-resources/` | `stonefish/` |
+| 手柄输入 | QGC → PX4 → ROS 2 → Gazebo 插件 | SDL → C++ App / Manager → 执行器 |
+| 模型与场景 | SDF、world、PX4 airframe | C++ 场景、SCN、OBJ 与纹理 |
+| 构建方式 | ROS 2 `colcon`、Gazebo 插件 CMake | Stonefish 独立 CMake 与 `scripts/sim.sh` |
+| 运行环境 | Ubuntu 22.04、ROS 2 Humble、Gazebo Harmonic、PX4、QGC | Ubuntu 22.04、OpenGL 4.3+、SDL2；当前 Tests 配置还要求 ROS 2 Humble |
 
 ## 仓库结构
 
 ```text
 TeleaquaH4Z_ros_ws/
-├── src/
-│   ├── teleh4z_manager/        # TeleH4Z 模式管理与控制节点
-│   └── px4_msgs/               # PX4 ROS 2 消息定义包
-├── teleaqua-resources/         # Gazebo / PX4 仿真资源与启动脚本
-├── archive/                    # 早期辅助脚本归档
-├── README.md
-└── .gitignore
+├── src/                              ROS 2 工作区源码
+│   ├── px4_msgs/                     PX4 消息定义
+│   └── teleh4z_manager/              模式管理与推进器控制包
+├── teleaqua-resources/                Gazebo/PX4 外部资源
+│   ├── models/                       H4Z/H8 模型、原始 DAE/STL、纹理
+│   ├── worlds/                       playground 等水池场景
+│   ├── plugins/                      浮力、水动力、混合空气桨、双向水推插件
+│   ├── teleai_airframes/             PX4 SITL 4024/4026 配置
+│   ├── ros2_packages/                含手柄与 Z 轴实验的控制包副本
+│   ├── scripts/                      宿主机仿真、手柄和实验启动脚本
+│   ├── experiments/                  静态自由液面实验与分析
+│   └── docs/images/                  QGC 操作截图
+├── stonefish/                        完整 Stonefish 工程
+│   ├── Library/                      核心库、执行器、水动力与渲染
+│   ├── 3rdparty/                     Bullet 等第三方代码
+│   ├── Tests/                        手柄、空中、水下、跨域及标定场景
+│   │   ├── Data/                     OBJ、纹理与 SCN 场景资源
+│   │   └── common/                   手柄映射与空桨标定公共代码
+│   ├── scripts/                      构建、运行、模型转换和分析脚本
+│   ├── artifacts/                    两套仿真链路分析、图示和证据
+│   ├── user/                         已归档的报告、论文、图片和研究资料
+│   ├── teleaqua_doc_work/            历史 Gazebo 文档工作副本
+│   ├── docs/                         Stonefish 上游文档
+│   ├── ResourceManager/              资源嵌入辅助工具
+│   ├── docker/、.devcontainer/        开发环境配置
+│   ├── Dockerfile、CMakeLists.txt     Stonefish 环境和构建入口
+│   └── COLCON_IGNORE                 与根 ROS 2 构建隔离
+├── docs/                             手柄说明、目录总览、版本与验证记录
+├── archive/                          历史 Docker/PX4 辅助脚本
+├── AGENTS.md                         仓库维护约定
+├── 环境搭建指南.md                    Gazebo 部署与 QGC 操作
+└── README.md                         项目介绍与使用入口
 ```
 
-`teleaqua-resources/` 的主要内容：
+`stonefish/` 保留来源仓库全部已跟踪内容，包括历史研究材料；构建目录、虚拟环境和本机未跟踪文件不属于导入范围。历史 CSV、报告与图表用于追溯原工作，不能代替当前版本验收。
 
-```text
-teleaqua-resources/
-├── models/                     # Gazebo 模型与网格资源
-├── worlds/                     # Gazebo 世界文件
-├── plugins/                    # 自定义 Gazebo 插件源码与编译脚本
-├── teleai_airframes/           # PX4 SITL airframe 配置
-├── ros2_packages/              # 随资源仓库同步的 ROS 2 package 副本
-├── experiments/                # 实验脚本、数据处理和实验说明
-├── scripts/                    # 宿主机一键启动与实验入口脚本
-└── 环境搭建指南.md
-```
-
-## ROS 2 工作区功能
-
-`src/teleh4z_manager` 是当前 ROS 2 侧的核心控制包，主要功能包括：
-
-1. 水下到空中（WATER -> AIR）切换流程。
-2. 空中到水下（AIR -> WATER）切换流程。
-3. 切换超时保护与回滚逻辑。
-4. 机械臂轨迹控制与到位判定。
-5. QGroundControl 手柄按钮到空/水模式请求的映射。
-6. 水下推进器 PWM 旁路控制与 Gazebo topic bridge。
-
-`src/px4_msgs` 提供 PX4 ROS 2 消息定义，包含 TeleH4Z 使用的 `VehicleAirWaterStatus`、UUV setpoint、manual control 等消息接口。
-
-## 仿真资源
-
-### models
-
-`teleaqua-resources/models/` 存放仿真载具模型：
-
-```text
-teleaqua-resources/models/
-├── teleh4z/                         # TeleH4Z 主模型
-├── teleh4z_zaxis/                   # Z 轴跨域实验模型
-├── teleh4z_zaxis_static_deployed/   # 静态水面实验模型
-├── teleaquah8p/                     # TeleaquaH8P 本体
-└── teleaquah8p_mono_cam/            # 带单目相机的 H8P 组合模型
-```
-
-TeleH4Z 的执行器、模式和 topic 约定见 [teleaqua-resources/models/teleh4z/TELEH4Z_CONTRACT.md](teleaqua-resources/models/teleh4z/TELEH4Z_CONTRACT.md)。
-
-### worlds
-
-`teleaqua-resources/worlds/` 存放 Gazebo 仿真世界：
-
-```text
-teleaqua-resources/worlds/
-├── playground.sdf
-└── pool_apriltagex.sdf
-```
-
-`playground.sdf` 是当前主要使用的水池环境，包含水池结构、AprilTag、物理系统和传感器系统配置。
-
-### plugins
-
-`teleaqua-resources/plugins/` 存放自定义 Gazebo 插件源码：
-
-```text
-teleaqua-resources/plugins/
-├── bidir_motor_model/          # 双向水下推进器电机模型
-├── hydrodynamics/              # 水动力 / 附加质量 / 空水过渡效果
-├── buoyancy/                   # 浮力相关插件
-├── hydrodynamics_offical/      # 备用水动力插件实现
-└── build_plugin.sh             # 插件编译入口
-```
-
-容器内编译常用插件：
+## 获取代码
 
 ```bash
-cd /home/user/external/plugins
-./build_plugin.sh
+git clone --branch clj https://github.com/TeleLoong/TeleaquaH4Z_ros_ws.git
+cd TeleaquaH4Z_ros_ws
 ```
 
-### teleai_airframes
+已有克隆需要先切换到 `clj` 并更新。Stonefish 以普通目录保存，源码不依赖嵌套 Git 仓库。
 
-`teleaqua-resources/teleai_airframes/` 存放 PX4 SITL 自定义 airframe：
+## Stonefish 手柄控制
 
-```text
-teleaqua-resources/teleai_airframes/
-├── 4024_gz_teleaquah8
-└── 4026_gz_teleh4z
-```
+### 场景选择
 
-修改 airframe、模型或世界文件后，需要同步到 PX4 运行目录：
+| 可执行程序 | 功能 | 操作入口 |
+|---|---|---|
+| `Teleh4zGamepadControlTest` | 水面前进、后退与差动转向 | 左摇杆；适合首先检查手柄链路 |
+| `Teleh4zOceanVelocityControlTest` | 水面移动、机臂操作、空水模式与飞行速度指令 | 模式、停机和机臂按钮，配合双摇杆 |
+| `Teleh4zVelocityControlTest` | 空中速度控制实验 | 界面开启 `Gamepad control`，配合双摇杆 |
+
+### 快速启动
+
+先按 [Stonefish 使用说明](docs/stonefish_gamepad.md)准备 Linux、ROS 2、显卡和 SDL 依赖，并在程序启动前连接手柄。以下命令从仓库根目录执行：
 
 ```bash
-/home/user/sync_external_into_px4.sh
+cd stonefish
+bash scripts/check_teleh4z_meshes.sh
+bash scripts/sim.sh Teleh4zGamepadControlTest --wave 0 --current 0
 ```
 
-## 构建 ROS 2 Workspace
+`sim.sh` 会配置 CMake、编译指定目标并设置动态库路径，无需系统级 `sudo make install`。基础水面场景中，左摇杆上下控制前进/后退，左右控制差动转向；Esc 退出。
 
-在容器内执行：
+空水切换场景入口为：
 
 ```bash
-cd /home/user/ros2_ws
-source /opt/ros/humble/setup.bash
-colcon build --symlink-install
-source install/setup.bash
+# 在 stonefish/ 下执行
+SF_WAVE_HEIGHT=0 bash scripts/sim.sh Teleh4zOceanVelocityControlTest
 ```
 
-只构建 TeleH4Z 控制包：
+这个场景初始为 `FLIGHT`、停机、机臂折叠。模式切换、机臂展开和启动有操作条件，请按使用说明第 6 节操作，不套用基础水面场景的按钮含义。
+
+当前提交已包含由同级 Gazebo 真实 CAD 生成的 15 个 OBJ。模型来源、输出哈希和依赖版本记录在 [模型清单](stonefish/Tests/Data/teleh4z_mesh_manifest.json)中；再次生成模型的步骤见手柄使用说明。
+
+## Gazebo / PX4 手柄控制
+
+Gazebo 工程提供空水模式切换、机臂轨迹与到位检查、切换超时回滚、QGC 手柄映射和水推旁路控制。模型包括 `teleh4z`、Z 轴实验模型、`teleaquah8p` 及其单目相机版本；主要世界为 `playground.sdf`。
+
+### 部署与启动
+
+先按 [Gazebo 环境搭建指南](环境搭建指南.md)创建 `teleh4z-sim` 容器并准备依赖。常用挂载关系为：
+
+| 宿主机目录 | 容器内目录 |
+|---|---|
+| 仓库根目录 | `/home/user/ros2_ws` |
+| `teleaqua-resources/` | `/home/user/external` |
+
+**当前 ROS 2 控制包存在两份不同版本。**资源目录的 `ros2_packages/teleh4z_manager/` 包含手柄按钮、水推摇杆映射和 Z 轴 runner；根目录 `src/teleh4z_manager/` 尚未包含全部相同内容。新环境构建手柄功能前，先保存本地修改，再在容器内同步并构建：
 
 ```bash
+cp -a /home/user/external/ros2_packages/teleh4z_manager/. /home/user/ros2_ws/src/teleh4z_manager/
 cd /home/user/ros2_ws
 source /opt/ros/humble/setup.bash
 colcon build --packages-select teleh4z_manager --symlink-install
 source install/setup.bash
 ```
 
-启动模式管理与桥接：
+之后在**宿主机**进入资源目录启动 Gazebo、PX4、ROS 2 控制链路和 QGC：
+
+```bash
+cd "$HOME/TeleaquaH4Z_ros_ws/teleaqua-resources"
+./scripts/start_sim_gamepad.sh
+```
+
+QGC 连接后，在 `Joystick` 页面选择并校准手柄。默认按钮 Y 请求 AIR、A 请求 WATER；编号可通过 launch 参数调整。只启动基础仿真可使用 `./scripts/start_sim.sh`，调试时可用 `SKIP_PLUGIN_BUILD=1` 跳过插件编译。
+
+### 插件、模型和模式调试
+
+容器内重编译常用 Gazebo 插件：
+
+```bash
+cd /home/user/external/plugins
+./build_plugin.sh
+```
+
+修改模型、世界或 airframe 后，按部署指南执行 `/home/user/sync_external_into_px4.sh`，再重启对应场景。修改 ROS 2 节点后重新构建工作区。
+
+手动启动模式管理与桥接：
 
 ```bash
 ros2 launch teleh4z_manager mode_manager.launch.py
 ```
 
-## 使用示例
-
-向模式管理节点发送切换请求：
+发送模式请求：
 
 ```bash
-# 切换到 AIR
 ros2 topic pub --once /teleh4z/mode_request std_msgs/msg/String "{data: 'air'}"
-
-# 切换到 WATER
 ros2 topic pub --once /teleh4z/mode_request std_msgs/msg/String "{data: 'water'}"
 ```
 
-## 常用参数
+模型接口、机臂时长、切换超时、水推参数和完整排障步骤见模型接口约定与环境搭建指南。
 
-`mode_manager.launch.py` 常用参数包括：
+## 实验与分析资料
 
-- `model_name`：Gazebo 模型名，默认 `teleh4z_0`。
-- `world_name`：Gazebo 世界名，默认 `playground`。
-- `arm_move_duration`：机械臂动作时长，默认 `2.0`。
-- `arm_settle_duration`：机械臂稳定判定时间，默认 `0.25`。
-- `arm_motion_timeout`：机械臂动作超时，默认 `8.0`。
-- `px4_switch_timeout`：PX4 模式切换超时，默认 `5.0`。
+| 内容 | 位置 |
+|---|---|
+| Gazebo 静态自由液面扫描 | `teleaqua-resources/experiments/static_free_surface/` |
+| Gazebo Z 轴跨域实验 | `teleaqua-resources/scripts/start_zaxis_cross_domain.sh` 与资源侧 ROS 2 控制包 |
+| Stonefish 跨域、静态、开环推力、动力学及空桨标定场景 | `stonefish/Tests/` |
+| Stonefish 构建、数据处理和绘图 | `stonefish/scripts/` |
+| 两套仿真器控制、执行器与水动力实现对比 | `stonefish/artifacts/` |
+| 历史周报、论文和实验材料 | `stonefish/user/` |
 
-水下手柄旁路、QGC 手柄按钮映射和完整启动流程见 [环境搭建指南.md](环境搭建指南.md)。
+具体场景的参数、模型和控制链路有所不同，运行前阅读对应说明；`stonefish/teleaqua_doc_work/` 是历史 Gazebo 文档副本，当前部署以根目录指南为准。
 
-## 上传前检查
+## 版本来源与验证状态
 
-提交到 GitHub 前建议检查：
+Stonefish 代码基线为 `L1J11n/stonefish_base` 的 `main@94fb12152d533f579f51344539f2ff788a5d11f9`，补入 `feature/teleh4z-gamepad-control@29adb9f5` 独有的 4 份资料。基础手柄代码已合入该主线；分支取舍、集成修改和精确文件来源见[版本整理记录](docs/stonefish_version_resolution.md)及 [IMPORT_PROVENANCE.md](stonefish/IMPORT_PROVENANCE.md)。
 
-```bash
-git status --short
-find . -type d \( -name build -o -name install -o -name log \) -prune -print
-```
+2026-11-20 的交付检查通过了来源文件完整性、15 个模型的结构与哈希、CPU 摇杆映射边界、脚本语法和文档链接检查。**Linux 完整编译、OpenGL 图形运行、实体手柄操作及空水切换演示仍待验收。**重新生成的模型与历史未提交 OBJ 的动力学等价性尚未验证。详细范围见[验证记录](docs/stonefish_validation.md)。
 
-注意：
+## 维护与许可证
 
-- 根目录 `build/`、`install/`、`log/` 是 ROS 2 构建产物，不应提交。
-- `teleaqua-resources/plugins/*/build/` 是 Gazebo 插件编译产物，不应提交。
-- 修改模型、世界、airframe 后，需要重新同步到 PX4 目录。
-- 修改 ROS 2 节点后，需要重新构建 workspace。
+Gazebo 与 Stonefish 分别维护构建目录。保留 `stonefish/COLCON_IGNORE`；不要向版本库提交根 ROS 2 的 `build/`、`install/`、`log/`，Gazebo 插件构建目录或 Stonefish 构建缓存。交付中的 OBJ 是模型资源，应连同来源清单维护。
+
+集成目录的修改不会自动同步到个人来源仓库，后续升级应比较固定提交并审查本仓库的修改。Stonefish 上游来源见 [README_ORIGIN.md](stonefish/README_ORIGIN.md)，许可证见 [COPYING.txt](stonefish/COPYING.txt)；各第三方组件保留原有声明。

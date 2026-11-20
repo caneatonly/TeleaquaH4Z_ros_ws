@@ -13,14 +13,14 @@
 | 查询所有目录的详细职责与两套控制链路 | [仓库详细总览](docs/repository_overview.md) |
 | 查询 Stonefish 分支取舍、代码来源与导入范围 | [Stonefish 版本整理记录](docs/stonefish_version_resolution.md) |
 | 查询本次已完成和未完成的验证 | [Stonefish 验证记录](docs/stonefish_validation.md) |
-| 查询 Gazebo 执行器、模式和 topic 约定 | [TeleH4Z 模型接口约定](teleaqua-resources/models/teleh4z/TELEH4Z_CONTRACT.md) |
+| 查询 Gazebo 执行器、模式和 topic 约定 | [TeleH4Z 模型接口约定](gazebo/models/teleh4z/TELEH4Z_CONTRACT.md) |
 
 ## 两套仿真工程
 
 | 项目 | Gazebo / PX4 | Stonefish |
 |---|---|---|
 | 主要用途 | PX4 接入、空水模式与机臂管理、手柄操作、跨域实验 | 跨介质推进与水动力研究、手柄演示、控制和动力学实验 |
-| 主要目录 | `src/`、`teleaqua-resources/` | `stonefish/` |
+| 主要目录 | `src/`、`gazebo/` | `stonefish/` |
 | 手柄输入 | QGC → PX4 → ROS 2 → Gazebo 插件 | SDL → C++ App / Manager → 执行器 |
 | 模型与场景 | SDF、world、PX4 airframe | C++ 场景、SCN、OBJ 与纹理 |
 | 构建方式 | ROS 2 `colcon`、Gazebo 插件 CMake | Stonefish 独立 CMake 与 `scripts/sim.sh` |
@@ -33,7 +33,7 @@ TeleaquaH4Z_ros_ws/
 ├── src/                              ROS 2 工作区源码
 │   ├── px4_msgs/                     PX4 消息定义
 │   └── teleh4z_manager/              模式管理与推进器控制包
-├── teleaqua-resources/                Gazebo/PX4 外部资源
+├── gazebo/                Gazebo/PX4 外部资源
 │   ├── models/                       H4Z/H8 模型、原始 DAE/STL、纹理
 │   ├── worlds/                       playground 等水池场景
 │   ├── plugins/                      浮力、水动力、混合空气桨、双向水推插件
@@ -119,7 +119,7 @@ Gazebo 工程提供空水模式切换、机臂轨迹与到位检查、切换超�
 | 宿主机目录 | 容器内目录 |
 |---|---|
 | 仓库根目录 | `/home/user/ros2_ws` |
-| `teleaqua-resources/` | `/home/user/external` |
+| `gazebo/` | `/home/user/external` |
 
 **当前 ROS 2 控制包存在两份不同版本。**资源目录的 `ros2_packages/teleh4z_manager/` 包含手柄按钮、水推摇杆映射和 Z 轴 runner；根目录 `src/teleh4z_manager/` 尚未包含全部相同内容。新环境构建手柄功能前，先保存本地修改，再在容器内同步并构建：
 
@@ -134,7 +134,7 @@ source install/setup.bash
 之后在**宿主机**进入资源目录启动 Gazebo、PX4、ROS 2 控制链路和 QGC：
 
 ```bash
-cd "$HOME/TeleaquaH4Z_ros_ws/teleaqua-resources"
+cd "$HOME/TeleaquaH4Z_ros_ws/gazebo"
 ./scripts/start_sim_gamepad.sh
 ```
 
@@ -170,8 +170,8 @@ ros2 topic pub --once /teleh4z/mode_request std_msgs/msg/String "{data: 'water'}
 
 | 内容 | 位置 |
 |---|---|
-| Gazebo 静态自由液面扫描 | `teleaqua-resources/experiments/static_free_surface/` |
-| Gazebo Z 轴跨域实验 | `teleaqua-resources/scripts/start_zaxis_cross_domain.sh` 与资源侧 ROS 2 控制包 |
+| Gazebo 静态自由液面扫描 | `gazebo/experiments/static_free_surface/` |
+| Gazebo Z 轴跨域实验 | `gazebo/scripts/start_zaxis_cross_domain.sh` 与资源侧 ROS 2 控制包 |
 | Stonefish 跨域、静态、开环推力、动力学及空桨标定场景 | `stonefish/Tests/` |
 | Stonefish 构建、数据处理和绘图 | `stonefish/scripts/` |
 | 两套仿真器控制、执行器与水动力实现对比 | `stonefish/artifacts/` |

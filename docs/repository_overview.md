@@ -20,7 +20,7 @@ TeleaquaH4Z_ros_ws/
 ├── src/                       ROS 2 工作区源码
 │   ├── px4_msgs/               PX4 消息定义
 │   └── teleh4z_manager/        模式管理与推进器控制包（注意第 4 节的副本差异）
-├── teleaqua-resources/         Gazebo/PX4 外部仿真资源
+├── gazebo/         Gazebo/PX4 外部仿真资源
 │   ├── models/                H4Z/H8 模型、原始 DAE/STL、纹理
 │   ├── worlds/                水池等 Gazebo 世界
 │   ├── plugins/               水动力、浮力、混合空气桨、双向水推插件
@@ -69,15 +69,15 @@ Stonefish 内部结构：
 |---|---|---|
 | 手柄入口 | SDL 直接读取电脑手柄 | QGroundControl 接收手柄输入 |
 | 控制路径 | C++ App → Manager → 推进器/刚体 | QGC → PX4 → ROS 2 mapper → Gazebo 插件 |
-| 主要源码 | `stonefish/Tests/Teleh4z*ControlTest/` | `teleaqua-resources/ros2_packages/teleh4z_manager/` |
-| 启动 | 进入 `stonefish/`，使用 `scripts/sim.sh` | 进入 `teleaqua-resources/`，使用 `scripts/start_sim_gamepad.sh` |
+| 主要源码 | `stonefish/Tests/Teleh4z*ControlTest/` | `gazebo/ros2_packages/teleh4z_manager/` |
+| 启动 | 进入 `stonefish/`，使用 `scripts/sim.sh` | 进入 `gazebo/`，使用 `scripts/start_sim_gamepad.sh` |
 | 运行依赖 | Stonefish 库、OpenGL/SDL；当前 Tests CMake 配置还要求 ROS 2 | Gazebo、PX4、ROS 2、QGC |
 
 Stonefish 手柄场景不通过 QGC/PX4 接收输入。这里的手柄是电脑识别的游戏手柄，当前说明不包含 315 MHz 实体遥控器接入。
 
 ## 4. Gazebo 控制包副本的已知差异
 
-既有工程同时保存 `src/teleh4z_manager/` 和 `teleaqua-resources/ros2_packages/teleh4z_manager/`，两者不是自动同步关系。资源目录副本多出：
+既有工程同时保存 `src/teleh4z_manager/` 和 `gazebo/ros2_packages/teleh4z_manager/`，两者不是自动同步关系。资源目录副本多出：
 
 - `joystick_mapper.py`：按钮请求空/水模式。
 - `manual_water_thruster_mapper.py`：摇杆到水推 PWM。
@@ -98,6 +98,8 @@ source install/setup.bash
 之后按根目录环境指南启动 Gazebo。原 `stonefish/teleaqua_doc_work/` 指南也记载了这个复制步骤；不要仅从旧的 `src/` 副本推断手柄功能缺失。
 
 ## 5. 版本与维护
+
+Gazebo 资源目录已从 `teleaqua-resources/` 重命名为 `gazebo/`，与 `stonefish/` 对照。当前说明、模型转换入口和 `.gitmodules` 路径已更新。Stonefish 历史报告、来源清单及旧文档副本中的原始仓库名、服务器路径保留用于追溯；它们不表示当前克隆仍采用旧目录结构。已有 Docker 容器的宿主机挂载路径处理见根环境指南第 4 节。
 
 本次 Stonefish 交付以 `L1J11n/stonefish_base` 的 `main@94fb12152d533f579f51344539f2ff788a5d11f9` 为基线，保留功能分支独有的 4 份资料。后续在 `stonefish/` 的修改属于此集成仓库，不会自动同步回个人仓库；更新时按固定提交比较差异，不整目录覆盖。
 

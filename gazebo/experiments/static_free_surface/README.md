@@ -3,7 +3,7 @@
 Run the default Gazebo sweep (pitch 0, +10, -10 degrees; z -1 to +1 m):
 
 ```bash
-cd /home/clj/teleaqua-resources
+cd "$HOME/TeleaquaH4Z_ros_ws/gazebo"
 ./scripts/start_static_free_surface_sweep.sh
 ```
 

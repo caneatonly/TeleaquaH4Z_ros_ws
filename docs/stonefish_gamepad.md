@@ -177,7 +177,7 @@ python3 -m venv .venv
 bash scripts/check_teleh4z_meshes.sh
 ```
 
-转换脚本默认读取 `../teleaqua-resources/models/teleh4z/meshes/`，也可通过 `--source-dir` / `--dest-dir` 指定路径。`Tests/Data/teleh4z_mesh_manifest.json` 保存来源 SHA256、输出 SHA256、面数和生成依赖版本。脚本处理 DAE 场景节点变换，使用真实 CAD，不使用占位几何。
+转换脚本默认读取 `../gazebo/models/teleh4z/meshes/`，也可通过 `--source-dir` / `--dest-dir` 指定路径。`Tests/Data/teleh4z_mesh_manifest.json` 保存来源 SHA256、输出 SHA256、面数和生成依赖版本。脚本处理 DAE 场景节点变换，使用真实 CAD，不使用占位几何。
 
 原 `simplify_teleh4z_meshes.py`、`generate_physics_meshes.py` 等历史脚本保留旧路径，本说明的统一转换入口已同时生成普通与 `_simple` 模型，不必再调用这些旧脚本。占位模型只适合环境试运行，不能替代这里的交付模型或用于论文结论。
 

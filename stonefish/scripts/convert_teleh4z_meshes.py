@@ -65,7 +65,7 @@ def write_obj_with_normals(mesh, path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-dir', type=Path,
-                        default=ROOT.parent / 'teleaqua-resources/models/teleh4z/meshes')
+                        default=ROOT.parent / 'gazebo/models/teleh4z/meshes')
     parser.add_argument('--dest-dir', type=Path, default=ROOT / 'Tests/Data')
     parser.add_argument('--simplify', action='store_true')
     parser.add_argument('--target-faces', type=int, default=20000)

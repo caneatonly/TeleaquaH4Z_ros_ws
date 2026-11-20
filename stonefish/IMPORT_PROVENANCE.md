@@ -23,3 +23,7 @@
 未回退 main 的核心执行器更新，未重新整定控制参数。新增真实模型与历史未提交 OBJ 的数值等价性没有得到证明。旧环境文档、旧绝对路径分析脚本和历史实验数据保留供追溯，当前操作以 [手柄使用说明](../docs/stonefish_gamepad.md) 为准。
 
 分支分析见 [版本整理记录](../docs/stonefish_version_resolution.md)，实际验证范围见 [验证记录](../docs/stonefish_validation.md)。
+
+## Gazebo 目录命名更新
+
+集成仓库的 Gazebo 资源目录现为 `../gazebo/`；当前转换脚本与使用说明已经同步更新。来源清单和历史研究资料仍保留原始 `teleaqua-resources` 名称和路径，以追溯原始版本。模型内容及哈希没有因目录重命名而改变。

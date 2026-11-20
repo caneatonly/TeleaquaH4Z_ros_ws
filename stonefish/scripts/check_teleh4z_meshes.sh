@@ -27,7 +27,7 @@ if (( ${#missing[@]} > 0 )); then
     echo "[ERROR] Missing Teleh4z mesh files in ${DATA_DIR}:"
     printf '  - %s\n' "${missing[@]}"
     echo
-    echo "Preferred fix: copy/generate real meshes from teleaqua-resources."
+    echo "Preferred fix: copy/generate real meshes from gazebo."
     echo "Smoke-test fallback: scripts/generate_teleh4z_placeholder_meshes.py"
     exit 1
 fi

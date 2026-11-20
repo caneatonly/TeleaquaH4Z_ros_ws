@@ -1,0 +1,47 @@
+flowchart LR
+    %% Stonefish 主闭环：突出“高度误差 -> setpoint -> omega -> thrust”。
+    %% 这里的 RPM 是 omega 的观测/换算结果，不是推力计算后的反求输入。
+
+    SF_T["任务目标<br/>目标高度 z_ref"]
+    SF_FB["刚体状态反馈<br/>实际高度 z、速度 vz、姿态"]
+    SF_C["Stonefish 控制器<br/>高度 PID -> collective throttle<br/>姿态 PID -> roll/pitch/yaw 输出"]
+    SF_M["四桨混控<br/>控制量 -> 4 个归一化 setpoint<br/>[-1, 1]"]
+
+    subgraph SF_A["HybridPropellerManager（每个桨）"]
+        SF_CMD["归一化 setpoint"]
+        SF_BRANCH["空气/水下支路<br/>各自：setpoint -> omega -> thrust、torque"]
+        SF_MIX["跨域混合与滤波<br/>浸没率/有效密度 -> 最终 thrust、torque<br/>同时得到混合 omega"]
+        SF_RPM["RPM = 最终 omega × 30 / π<br/>仅用于诊断/日志"]
+        SF_CMD --> SF_BRANCH --> SF_MIX
+        SF_MIX -. "观测换算" .-> SF_RPM
+    end
+
+    SF_W["力/力矩施加<br/>四桨推力 + 浮力/阻力"]
+    SF_P["Stonefish/Bullet 刚体积分<br/>得到下一时刻位姿与速度"]
+    SF_LOG["日志<br/>z_ref、误差、setpoint、RPM、thrust"]
+
+    SF_T -->|z_ref| SF_C
+    SF_FB -->|z、vz、姿态| SF_C
+    SF_C -->|throttle + 姿态控制量| SF_M
+    SF_M -->|每桨 setpoint| SF_CMD
+    SF_MIX -->|最终推力/力矩| SF_W
+    SF_W -->|净 wrench| SF_P
+    SF_P --> SF_FB
+    SF_C -. "控制量记录" .-> SF_LOG
+    SF_M -. "setpoint 记录" .-> SF_LOG
+    SF_MIX -. "thrust 记录" .-> SF_LOG
+    SF_RPM -. "RPM 记录" .-> SF_LOG
+
+    classDef target fill:#fff2cc,stroke:#bf9000,color:#111111;
+    classDef feedback fill:#eadcf8,stroke:#674ea7,color:#111111;
+    classDef control fill:#d9e8ff,stroke:#2b62a3,color:#111111;
+    classDef actuator fill:#ffe2bf,stroke:#b45f06,color:#111111;
+    classDef physics fill:#eeeeee,stroke:#666666,color:#111111;
+    classDef logger fill:#eadcf8,stroke:#674ea7,color:#111111;
+
+    class SF_T target;
+    class SF_FB feedback;
+    class SF_C,SF_M control;
+    class SF_CMD,SF_BRANCH,SF_MIX,SF_RPM actuator;
+    class SF_W,SF_P physics;
+    class SF_LOG logger;

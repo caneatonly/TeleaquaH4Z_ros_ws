@@ -1,0 +1,34 @@
+{
+  "source_files_present": 1209,
+  "changed_source_files": [
+    ".gitignore",
+    "README.md",
+    "Tests/Teleh4zGamepadControlTest/main.cpp",
+    "scripts/convert_teleh4z_meshes.py",
+    "环境搭建指南.md"
+  ],
+  "existing_repository_changed": [
+    "AGENTS.md",
+    "README.md"
+  ],
+  "verified_obj_assets": 15,
+  "gamepad_asset_references": [
+    "propeller_air.obj",
+    "teleh4z_arm_left.obj",
+    "teleh4z_arm_left_simple.obj",
+    "teleh4z_arm_right.obj",
+    "teleh4z_arm_right_simple.obj",
+    "teleh4z_body.obj",
+    "teleh4z_body_simple.obj",
+    "teleh4z_buoyancy_shell.obj",
+    "teleh4z_buoyancy_shell_simple.obj",
+    "teleh4z_waterprop.obj"
+  ],
+  "new_document_links": "PASS",
+  "syntax_and_colcon_isolation": "PASS",
+  "converter_overwrite_guard": "PASS",
+  "largest_file_bytes_and_path": [
+    36674596,
+    "stonefish/Tests/Data/canyon.png"
+  ]
+}

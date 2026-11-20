@@ -1,0 +1,54 @@
+{
+  "name": "Stonefish ROS2 Humble",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": "..",
+    "args": {
+      "USER_UID": "1000",
+      "USER_GID": "1000",
+      "USERNAME": "clj"
+    }
+  },
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "mounts": [
+    "source=${localWorkspaceFolder}/.codex,target=/home/clj/.codex,type=bind"
+  ],
+  "remoteUser": "clj",
+  "containerEnv": {
+    "DISPLAY": "${localEnv:DISPLAY}",
+    "NVIDIA_DRIVER_CAPABILITIES": "all"
+  },
+  "runArgs": [
+    "--gpus",
+    "all",
+    "-v",
+    "/tmp/.X11-unix:/tmp/.X11-unix",
+    "-v",
+    "/dev/input:/dev/input",
+    "-v",
+    "/run/udev:/run/udev:ro",
+    "--device-cgroup-rule",
+    "c 13:* rmw",
+    "--group-add",
+    "107"
+  ],
+  "postCreateCommand": "bash -lc 'source /opt/ros/humble/setup.bash && mkdir -p build-docker && cd build-docker && cmake .. -DBUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release'",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "ms-python.python"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "cmake.buildDirectory": "${workspaceFolder}/build-docker",
+        "cmake.configureArgs": [
+          "-DBUILD_TESTS=ON",
+          "-DCMAKE_BUILD_TYPE=Release"
+        ]
+      }
+    }
+  }
+}

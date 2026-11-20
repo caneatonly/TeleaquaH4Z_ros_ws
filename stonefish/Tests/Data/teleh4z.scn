@@ -1,0 +1,313 @@
+<?xml version="1.0"?>
+<!-- Teleh4z: Water-Air Cross-Domain Robot for Stonefish -->
+<scenario>
+    <!-- ==================== Environment Configuration ==================== -->
+    <environment>
+        <ned latitude="41.77737" longitude="3.03376"/>
+        <ocean>
+            <water density="1025.0" jerlov="0.25"/>
+            <waves height="0.0"/>
+        </ocean>
+        <atmosphere>
+            <sun azimuth="120.0" elevation="50.0"/>
+        </atmosphere>
+    </environment>
+
+    <!-- ==================== Material Definitions ==================== -->
+    <materials>
+        <!-- Structural materials - 调整密度以实现水面漂浮 -->
+        <material name="CarbonFiber" density="800.0" restitution="0.3"/>
+        <material name="Plastic" density="500.0" restitution="0.5"/>
+        <material name="Aluminium" density="2700.0" restitution="0.7"/>
+        <material name="Neutral" density="1000.0" restitution="0.5"/>
+
+        <!-- Friction table -->
+        <friction_table>
+            <friction material1="CarbonFiber" material2="CarbonFiber" static="0.5" dynamic="0.3"/>
+            <friction material1="Plastic" material2="Plastic" static="0.6" dynamic="0.4"/>
+            <friction material1="Aluminium" material2="Aluminium" static="0.4" dynamic="0.2"/>
+        </friction_table>
+    </materials>
+
+    <!-- ==================== Visual Appearance Definitions ==================== -->
+    <looks>
+        <look name="body_color" rgb="0.15 0.15 0.15" roughness="0.4" metalness="0.3"/>
+        <look name="buoyancy_shell" rgb="0.9 0.9 0.2" roughness="0.5" metalness="0.0"/>
+        <look name="arm_color" rgb="0.2 0.2 0.2" roughness="0.3" metalness="0.5"/>
+        <look name="propeller_water" rgb="0.1 0.1 0.1" roughness="0.2" metalness="0.8"/>
+        <look name="propeller_air_red" rgb="0.6 0.1 0.1" roughness="0.3" metalness="0.3"/>
+        <look name="propeller_air_blue" rgb="0.1 0.2 0.6" roughness="0.3" metalness="0.3"/>
+        <look name="camera_look" rgb="0.1 0.1 0.1" roughness="0.5" metalness="0.5"/>
+    </looks>
+
+    <!-- ==================== Robot Definition ==================== -->
+    <robot name="teleh4z" fixed="false" self_collisions="false">
+
+        <!-- ============ Base Link (Main Body) ============ -->
+        <base_link name="base_link" type="compound" physics="submerged">
+            <!-- Main body hull (simplified for physics) -->
+            <external_part name="body_main" type="model" physics="submerged" buoyant="true">
+                <physical>
+                    <mesh filename="teleh4z_body_simple.obj" scale="1.0"/>
+                    <thickness value="0.002"/>
+                    <origin rpy="0 0 0" xyz="0 0 0"/>
+                </physical>
+                <material name="CarbonFiber"/>
+                <look name="body_color"/>
+                <compound_transform rpy="0 0 0" xyz="0 0 0"/>
+            </external_part>
+
+            <!-- Buoyancy shell (simplified for physics) -->
+            <external_part name="buoyancy_shell" type="model" physics="submerged" buoyant="true">
+                <physical>
+                    <mesh filename="teleh4z_buoyancy_shell_simple.obj" scale="1.0"/>
+                    <thickness value="0.002"/>
+                    <origin rpy="0 0 0" xyz="0 0 0"/>
+                </physical>
+                <material name="Plastic"/>
+                <look name="buoyancy_shell"/>
+                <compound_transform rpy="0 0 0" xyz="0 0 0"/>
+            </external_part>
+
+            </base_link>
+
+        <!-- ============ Camera Link (Fixed) ============ -->
+        <link name="camera_link" type="model" physics="submerged">
+            <physical>
+                <mesh filename="teleh4z_camera.obj" scale="1.0"/>
+            </physical>
+            <material name="Plastic"/>
+            <look name="camera_look"/>
+        </link>
+
+        <joint name="camera_joint" type="fixed">
+            <parent name="base_link"/>
+            <child name="camera_link"/>
+            <origin xyz="0.144 0 -0.0148" rpy="0 0 0"/>
+        </joint>
+
+        <!-- ============ Right Folding Arm ============ -->
+        <link name="arm_right_link" type="model" physics="submerged">
+            <physical>
+                <mesh filename="teleh4z_arm_right_simple.obj" scale="1.0"/>
+            </physical>
+            <material name="CarbonFiber"/>
+            <look name="arm_color"/>
+        </link>
+
+        <joint name="arm_right_joint" type="revolute">
+            <parent name="base_link"/>
+            <child name="arm_right_link"/>
+            <origin xyz="0.0219 -0.0445 0.0705" rpy="0 0 0"/>
+            <axis xyz="-1 0 0"/>
+            <limits min="0.0" max="1.5708"/>
+        </joint>
+
+        <!-- Right Front Air Propeller -->
+        <link name="airprop_rightfront_link" type="model" physics="aerodynamic">
+            <physical>
+                <mesh filename="teleh4z_airprop_rightfront.obj" scale="1.0"/>
+            </physical>
+            <material name="Plastic"/>
+            <look name="propeller_air_red"/>
+        </link>
+
+        <joint name="airprop_rightfront_joint" type="revolute">
+            <parent name="arm_right_link"/>
+            <child name="airprop_rightfront_link"/>
+            <origin xyz="0.0781 0.0045 -0.0838" rpy="1.5708 0 0"/>
+            <axis xyz="0 0 1"/>
+            <limits min="-1000000" max="1000000"/>
+        </joint>
+
+        <!-- Right Back Air Propeller -->
+        <link name="airprop_rightback_link" type="model" physics="aerodynamic">
+            <physical>
+                <mesh filename="teleh4z_airprop_rightback.obj" scale="1.0"/>
+            </physical>
+            <material name="Plastic"/>
+            <look name="propeller_air_red"/>
+        </link>
+
+        <joint name="airprop_rightback_joint" type="revolute">
+            <parent name="arm_right_link"/>
+            <child name="airprop_rightback_link"/>
+            <origin xyz="-0.1139 0.0045 -0.0838" rpy="1.5708 0 0"/>
+            <axis xyz="0 0 1"/>
+            <limits min="-1000000" max="1000000"/>
+        </joint>
+
+        <!-- ============ Left Folding Arm ============ -->
+        <link name="arm_left_link" type="model" physics="submerged">
+            <physical>
+                <mesh filename="teleh4z_arm_left_simple.obj" scale="1.0"/>
+            </physical>
+            <material name="CarbonFiber"/>
+            <look name="arm_color"/>
+        </link>
+
+        <joint name="arm_left_joint" type="revolute">
+            <parent name="base_link"/>
+            <child name="arm_left_link"/>
+            <origin xyz="0.0219 0.0445 0.0705" rpy="0 0 0"/>
+            <axis xyz="1 0 0"/>
+            <limits min="0.0" max="1.5708"/>
+        </joint>
+
+        <!-- Left Front Air Propeller -->
+        <link name="airprop_leftfront_link" type="model" physics="aerodynamic">
+            <physical>
+                <mesh filename="teleh4z_airprop_leftfront.obj" scale="1.0"/>
+            </physical>
+            <material name="Plastic"/>
+            <look name="propeller_air_blue"/>
+        </link>
+
+        <joint name="airprop_leftfront_joint" type="revolute">
+            <parent name="arm_left_link"/>
+            <child name="airprop_leftfront_link"/>
+            <origin xyz="0.0781 -0.0045 -0.0838" rpy="-1.5708 0 0"/>
+            <axis xyz="0 0 1"/>
+            <limits min="-1000000" max="1000000"/>
+        </joint>
+
+        <!-- Left Back Air Propeller -->
+        <link name="airprop_leftback_link" type="model" physics="aerodynamic">
+            <physical>
+                <mesh filename="teleh4z_airprop_leftback.obj" scale="1.0"/>
+            </physical>
+            <material name="Plastic"/>
+            <look name="propeller_air_blue"/>
+        </link>
+
+        <joint name="airprop_leftback_joint" type="revolute">
+            <parent name="arm_left_link"/>
+            <child name="airprop_leftback_link"/>
+            <origin xyz="-0.1139 -0.0045 -0.0838" rpy="-1.5708 0 0"/>
+            <axis xyz="0 0 1"/>
+            <limits min="-1000000" max="1000000"/>
+        </joint>
+
+        <!-- ============ Water Propellers ============ -->
+        <!-- Left Water Propeller -->
+        <link name="waterprop_left_link" type="model" physics="submerged">
+            <physical>
+                <mesh filename="teleh4z_waterprop.obj" scale="1.0"/>
+            </physical>
+            <material name="Aluminium"/>
+            <look name="propeller_water"/>
+        </link>
+
+        <joint name="waterprop_left_joint" type="revolute">
+            <parent name="base_link"/>
+            <child name="waterprop_left_link"/>
+            <origin xyz="-0.155 0.036 -0.0079" rpy="0 0 0"/>
+            <axis xyz="1 0 0"/>
+            <limits min="-1000000" max="1000000"/>
+        </joint>
+
+        <!-- Right Water Propeller -->
+        <link name="waterprop_right_link" type="model" physics="submerged">
+            <physical>
+                <mesh filename="teleh4z_waterprop.obj" scale="1.0"/>
+            </physical>
+            <material name="Aluminium"/>
+            <look name="propeller_water"/>
+        </link>
+
+        <joint name="waterprop_right_joint" type="revolute">
+            <parent name="base_link"/>
+            <child name="waterprop_right_link"/>
+            <origin xyz="-0.155 -0.036 -0.0079" rpy="0 0 0"/>
+            <axis xyz="1 0 0"/>
+            <limits min="-1000000" max="1000000"/>
+        </joint>
+
+        <!-- Front Water Propeller -->
+        <link name="waterprop_front_link" type="model" physics="submerged">
+            <physical>
+                <mesh filename="teleh4z_waterprop.obj" scale="1.0"/>
+            </physical>
+            <material name="Aluminium"/>
+            <look name="propeller_water"/>
+        </link>
+
+        <joint name="waterprop_front_joint" type="revolute">
+            <parent name="base_link"/>
+            <child name="waterprop_front_link"/>
+            <origin xyz="0.1139 0 0.04" rpy="0 1.5708 0"/>
+            <axis xyz="1 0 0"/>
+            <limits min="-1000000" max="1000000"/>
+        </joint>
+
+        <!-- Back Water Propeller -->
+        <link name="waterprop_back_link" type="model" physics="submerged">
+            <physical>
+                <mesh filename="teleh4z_waterprop.obj" scale="1.0"/>
+            </physical>
+            <material name="Aluminium"/>
+            <look name="propeller_water"/>
+        </link>
+
+        <joint name="waterprop_back_joint" type="revolute">
+            <parent name="base_link"/>
+            <child name="waterprop_back_link"/>
+            <origin xyz="-0.1064 0 0.04" rpy="0 1.5708 0"/>
+            <axis xyz="1 0 0"/>
+            <limits min="-1000000" max="1000000"/>
+        </joint>
+
+        <!-- ============ Sensors ============ -->
+        <!-- IMU Sensor -->
+        <sensor name="imu" type="imu" rate="100.0">
+            <link name="base_link"/>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <noise angle="0.0002 0.0002 0.0002" angular_velocity="0.01"/>
+        </sensor>
+
+        <!-- Pressure Sensor (Depth) -->
+        <sensor name="pressure" type="pressure" rate="20.0">
+            <link name="base_link"/>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <noise pressure="5.0"/>
+        </sensor>
+
+        <!-- DVL (Doppler Velocity Log) -->
+        <sensor name="dvl" type="dvl" rate="20.0">
+            <link name="base_link"/>
+            <origin rpy="3.1416 0 0" xyz="-0.1 0 -0.05"/>
+            <specs beam_angle="30.0"/>
+            <range velocity="5.0 5.0 5.0" altitude_min="0.3" altitude_max="50.0"/>
+            <noise velocity="0.002" altitude="0.001"/>
+        </sensor>
+
+        <!-- GPS (for surface operation) -->
+        <sensor name="gps" type="gps" rate="5.0">
+            <link name="base_link"/>
+            <origin xyz="0 0 0.1" rpy="0 0 0"/>
+            <noise ned_position="1.0"/>
+        </sensor>
+
+        <!-- Front Camera -->
+        <sensor name="front_camera" type="camera" rate="30.0">
+            <link name="camera_link"/>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <specs resolution_x="1280" resolution_y="960" horizontal_fov="1.74"/>
+        </sensor>
+
+        <!-- ============ Actuators ============ -->
+        <!-- Arm Servos (Folding Mechanism) -->
+        <actuator name="arm_left_servo" type="servo">
+            <joint name="arm_left_joint"/>
+            <controller position_gain="30.0" velocity_gain="2.0" max_torque="100.0"/>
+        </actuator>
+
+        <actuator name="arm_right_servo" type="servo">
+            <joint name="arm_right_joint"/>
+            <controller position_gain="30.0" velocity_gain="2.0" max_torque="100.0"/>
+        </actuator>
+
+        <!-- World Transform -->
+        <world_transform rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.5"/>
+    </robot>
+</scenario>

@@ -1,0 +1,74 @@
+%%
+%% ICRA 2027 Paper Template
+%% Title: Physics-Based Hybrid Propeller Model for Aerial-Aquatic Cross-Domain Robots with Smooth Thrust Transition
+%%
+
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+
+\begin{document}
+
+\title{Physics-Based Hybrid Propeller Model for Aerial-Aquatic Cross-Domain Robots with Smooth Thrust Transition}
+
+\author{
+\IEEEauthorblockN{Chen Lijin}
+\IEEEauthorblockA{Affiliation}
+\IEEEauthorblockA{City, China}
+\IEEEauthorblockA{email@example.com}
+}
+
+\maketitle
+
+\begin{abstract}
+% TODO: Write abstract after completing all sections
+Aerial-aquatic cross-domain robots require unified propulsion systems capable of operating efficiently in both air and water environments. This paper presents HybridPropeller, a physics-based unified actuator model that enables smooth thrust transition during water-air crossing. Unlike conventional approaches that use binary mode switching, our model employs mesh-based precise submersion calculation and continuous density-ratio thrust blending. We introduce a novel ventilation effect model based on Froude number to capture air entrainment during propeller exit from water. The proposed model is implemented with SIMD optimization for real-time performance. We validate the model through simulation-to-real comparison using the Stonefish marine robotics simulator and the Teleh4z cross-domain robot. Experimental results demonstrate that our model achieves smooth thrust transition with position RMSE below 0.1m and thrust correlation above 0.95 compared to real robot data.
+\end{abstract}
+
+\begin{IEEEkeywords}
+cross-domain robotics, hybrid propulsion, aerial-aquatic vehicles, thrust modeling, simulation
+\end{IEEEkeywords}
+
+%==============================================================================
+% SECTION I: INTRODUCTION
+%==============================================================================
+\input{sections/introduction}
+
+%==============================================================================
+% SECTION II: RELATED WORK
+%==============================================================================
+\input{sections/related_work}
+
+%==============================================================================
+% SECTION III: HYBRID PROPELLER MODEL
+%==============================================================================
+\input{sections/hybrid_propeller_model}
+
+%==============================================================================
+% SECTION IV: CROSS-DOMAIN CONTROL STRATEGY
+%==============================================================================
+\input{sections/control_strategy}
+
+%==============================================================================
+% SECTION V: SIMULATION AND EXPERIMENTAL VALIDATION
+%==============================================================================
+\input{sections/validation}
+
+%==============================================================================
+% SECTION VI: CONCLUSION
+%==============================================================================
+\input{sections/conclusion}
+
+%==============================================================================
+% REFERENCES
+%==============================================================================
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

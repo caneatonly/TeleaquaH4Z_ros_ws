@@ -1,0 +1,33 @@
+# Stonefish 与 Gazebo/PX4 模块级对比表
+
+本表基于 Phase A-G 代码证据、模块卡片、运行时 CSV 复算结果和 `parameter_traceability.csv`。证据强度分为：`confirmed`、`probable`、`unresolved`。
+
+| 环节 | Stonefish 实现 | Gazebo/PX4 实现 | 关键差异 | 可能影响指标 | 证据强度 | 后续验证 |
+|---|---|---|---|---|---|---|
+| 配置加载 | `main.cpp` 创建 `Teleh4zZAxisCrossDomainTestManager(200.0)`，`BuildScenario()` 在 C++ 内创建 ocean、robot、固定展开机臂、4 个 `HybridPropellerManager`。 | host shell 同步资源并启动容器；SDF/world/airframe/launch 参数共同定义物理、PX4 和 runner。 | Stonefish 配置集中在 C++ manager；Gazebo/PX4 分散在 shell、SDF、PX4 airframe、ROS2 launch。 | 可重复性、参数等价性、RPM/thrust scale | confirmed | 导出容器内实际运行 commit 或文件 hash 可进一步增强可重复性。 |
+| 跨域模式判断 | 四个 `props_[i]->getCurrentInWater()` 布尔值平均；全水中才切 water PID。 | runner 用任务阶段生成 `z_ref_m`；prop plugin 用 sample-point submergence 生成 per-rotor domain_code；PX4 内部不直接暴露跨域 controller 状态。 | Stonefish 控制器域切换依赖执行器水中布尔状态；Gazebo/PX4 任务阶段、PX4 控制器和插件介质判断分层分离。 | transition_time、settling_time、RPM、impulse | confirmed / partial | PX4 内部是否使用 air-water status setpoint 影响控制仍需 PX4/uORB trace。 |
+| Z 轴控制 | 本地 C++ altitude PID：`altErr=pos.z()-commandedTargetAlt_`，输出 throttle。 | runner 发布 position+yaw `TrajectorySetpoint` 和 z velocity feed-forward；PX4 内部 position controller 生成 actuator outputs。 | Stonefish 控制器源码在本仓库闭合；Gazebo/PX4 的核心控制器在 PX4 内部，当前只确认输入与 airframe 参数。 | track_rmse、max_error、settling_time | Stonefish confirmed；PX4 unresolved | 采集 PX4 `vehicle_local_position_setpoint`、`vehicle_attitude_setpoint`、`actuator_motors`。 |
+| 姿态控制 | `SimulationStepCompleted()` 生成 `desRoll/desPitch`，roll/pitch/yaw PID 输出进入 `applyMix()`。 | runner 不发布 roll/pitch/body-rate；PX4 根据 position+yaw setpoint 内部生成姿态/速率/电机命令。 | Stonefish 姿态控制显式可追踪；Gazebo/PX4 姿态目标是外部源码/运行时 uORB 边界。 | peak_tilt、settling_time | partial | 需要 PX4 源码或 uORB trace。 |
+| 命令接口 | `applyMix()` 直接函数调用 `HybridPropellerManager::setSetpoint()`，setpoint 下一 tick 生效。 | ROS2 runner -> PX4 uORB -> Gazebo actuator bridge -> `command/motor_speed` -> plugin callback。 | Stonefish 是进程内函数调用；Gazebo/PX4 有 ROS2、PX4 和 Gazebo transport 异步边界。 | delay、settling_time、transition_time | confirmed / unresolved timing | 增加 controller/physics/bridge timestamps 或 rosbag trace。 |
+| command→RPM | Stonefish setpoint 为归一化量；water thruster 乘 `maxSetpointWater_`，air prop 乘 `omegaLim(maxRPMAir)`；CSV RPM 来自混合后 `omega * 30/pi`。 | Gazebo plugin 在 `normalizedCommand=false` 时把 raw `command/motor_speed` 当 rad/s `omegaRef`，滤波后 CSV 用 `omega * 30/pi`。 | 两边 command 单位不同：Stonefish 控制器输出归一化；Gazebo 插件入口是 rad/s。 | RPM scale difference、impulse | confirmed | Stonefish CSV 缺 raw omega，运行时公式复算需增加 omega diagnostic。 |
+| RPM→thrust | Stonefish water/air 两支路后由 `rho_eff_` 和 `effectiveRatio_` 混合 thrust/torque/omega。 | Gazebo plugin 以 `omega^2`、air/water constants 和 filtered submergence 线性混合 thrust/torque。 | 两边都做介质混合，但 Stonefish 使用 mesh area submergence 与 hybrid manager 内部混合；Gazebo 使用 sample points 与 SDF 系数。 | impulse、transition_time、RPM | confirmed | 对齐 per-prop submergence 与 thrust history 可进一步解释 impulse 接近原因。 |
+| 部分浸没执行器处理 | propeller mesh 面积裁剪得到 raw ratio；`currentInWater=raw>0.5`；filtered ratio 参与混合。 | 每个 air prop plugin 用五个 sample points 计算 submergence 并滤波。 | Stonefish 是 mesh/面积近似；Gazebo 是 sample-point 近似，过渡宽度和滤波不同。 | transition_time、RPM、impulse | confirmed | 同步记录 per-prop raw/filtered ratio 可做更细对齐。 |
+| submerged volume | `SolidEntity::ComputeHydrodynamicForcesSurface()` 对三角网格跨水面裁剪并积分体积。 | HydrodynamicsPlugin 用 hull sample points 平均 ratio，再按满浮力缩放。 | Stonefish 是网格体积积分；Gazebo 是 sample-point 比例近似。 | static transition_width、zeq、SdF/dz | confirmed | 已有 matched static sweep 表量化差异；可新增更密 sample-point sensitivity。 |
+| center of buoyancy | Stonefish 计算动态 `CBsub/P_CBsub`，用于浮力矩。 | Gazebo 计算 `center_of_buoyancy_z` 作为 diagnostics；当前未看到用于浮力矩。 | Stonefish CB 参与动力学；Gazebo CB_z 当前主要是日志。 | peak_tilt、zeq | confirmed | 若 Gazebo 插件后续变更，需要重新验证 CB torque。 |
+| buoyancy torque | Stonefish 全浸没和跨自由液面均会施加 `Tb`/水动力力矩。 | Gazebo 当前 hydrodynamics plugin 未看到 `CB-CG` 叉乘浮力生成 torque；worldTorque 来自 damping/added-mass。 | 这是 peak tilt 差异的核心候选之一。 | peak_tilt、settling_time | confirmed | 需要闭环 net torque diagnostic 量化贡献。 |
+| hydrodynamic drag | Stonefish Ocean/SolidEntity 计算 drag/damping force/torque，并在 physics tick 中施加。 | Gazebo HydrodynamicsPlugin 根据速度/角速度施加 damping/added-mass force/torque。 | 两边都有阻尼/水动力，但模型参数、采样和日志暴露不同。 | settling_time、delta_vz、peak_tilt | confirmed / partial | 主闭环日志需增加 net force/net torque。 |
+| physics integration | Stonefish tick callback 先 actuator，再 hydrodynamics，post tick 调 `SimulationStepCompleted()`；控制输出下一 tick 生效。 | Gazebo ODE 1 ms；plugin `PreUpdate()` 中 AddWorldWrench；runner 约 50 Hz；PX4 控制频率未暴露。 | Stonefish step 顺序已闭合；Gazebo/PX4 多进程多频率，精确对齐未闭合。 | delay、settling_time、transition_time | partial | 需要 timestamp trace。 |
+| feedback source | Stonefish 从 `robot_->getTransform()` 和 Bullet base velocity/omega 读反馈，并 `lockRobotXY()` 约束 XY。 | runner 优先使用 Gazebo odometry；现有 CSV `notes=odom=1`，roll/pitch/yaw 来自 Gazebo quaternion。 | Stonefish 反馈和约束在同一 C++ manager；Gazebo 反馈经过 bridge/runner。 | track_rmse、peak_tilt、settling_time | confirmed / partial timing | 测量 bridge latency 和 zero-order hold。 |
+| update timing | Stonefish 管理器 200 Hz，Phase G CSV `dt=0.005 s`。 | Gazebo physics 1 ms，runner CSV `dt≈0.020 s`；PX4 controller timing TBD。 | 日志频率和 physics/control 频率不等价；Gazebo/PX4 需区分 physics、controller 和 logger cadence。 | transition_time、RPM、settling_time | confirmed / unresolved internals | 采集 PX4/Gazebo timestamps。 |
+| logging | Stonefish CSV 记录 z_ref、state、RPM、thrust、hydro force 等；缺 pre/post saturation、net torque。 | runner CSV 记录 z_ref、odometry、prop diagnostics、RPM/omega；缺 PX4 internals、hydrodynamics_state、arm joints。 | 两边日志都足够复算主要表格指标，但不足以做完整力矩归因。 | all metrics | confirmed | diagnostic-only logger / rosbag trace。 |
+
+## 实验解释判断
+
+| 问题 | 当前判断 | 依据 |
+|---|---|---|
+| 为什么 Gazebo 的静态浮力过渡更宽？ | 已确认 | Gazebo static 使用 sample-point hull ratio；Stonefish 使用 mesh clipping/volume integration。现有 matched static sweep 表已量化 pitch 0 deg transition width：Gazebo `0.202000 m`，Stonefish `0.129911 m`。 |
+| 为什么 Stonefish 的 transition 更陡？ | 已确认 | Stonefish 的 submerged volume 来自网格裁剪积分，几何水线过渡更尖锐；执行器水中判定还使用 raw ratio `>0.5` 布尔化。 |
+| 为什么总推力冲量相近但 transition time 不同？ | 高概率 | Phase G 复算 impulse 接近，但 transition rows/duration 差异明显；两边 thrust mapping、submergence smoothing、控制频率和域切换不同。完整因果量化仍需要 net force/time-aligned diagnostics。 |
+| 为什么两边 RPM 量级差异大但总推力相近？ | 已确认 / 高概率 | command/RPM 单位和模型系数不同：Stonefish 控制输出为归一化 setpoint，Gazebo plugin raw command 为 rad/s；两边 RPM 都是各自内部滤波 omega 的日志，不代表同一物理模型参数。 |
+| 为什么 peak tilt 差异明显？ | 高概率 | Stonefish 明确施加 CB 偏心浮力矩；Gazebo 当前 hydrodynamics plugin 未看到 buoyancy torque。PX4 内部姿态控制和 Gazebo net torque 未记录，故力矩贡献量化仍待验证。 |
+| 为什么 settling time 不同？ | 待验证 | 已确认控制位置、执行器动态、物理/runner cadence、反馈来源和阻尼模型均不同；但缺 PX4 内部 controller trace 和跨进程 timestamp。 |

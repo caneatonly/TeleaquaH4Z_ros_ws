@@ -1,0 +1,13 @@
+.git
+build
+build-docker
+cmake-build-*
+*.o
+*.a
+*.so
+*.so.*
+*.pyc
+__pycache__/
+.cache/
+.pytest_cache/
+docs/_build/

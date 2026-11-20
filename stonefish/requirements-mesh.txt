@@ -1,0 +1,5 @@
+# Versions used for the 2026-11-20 delivered TeleH4Z OBJ assets.
+numpy==2.0.2
+trimesh==4.12.2
+pycollada==0.9.3
+fast-simplification==0.1.10

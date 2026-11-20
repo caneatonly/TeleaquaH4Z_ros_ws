@@ -1,3 +1,17 @@
+# TeleH4Z 双仿真工程
+
+本分支包含 Gazebo/PX4/ROS 2 工作区和 `stonefish/` 完整工程。
+
+- [仓库所有目录与功能说明](docs/repository_overview.md)
+- [Stonefish 手柄控制使用说明](docs/stonefish_gamepad.md)
+- [Stonefish 版本整理与来源](docs/stonefish_version_resolution.md)
+- [Stonefish 本次验证记录](docs/stonefish_validation.md)
+- [Gazebo 环境与 QGC 手柄说明](环境搭建指南.md)
+
+Stonefish 与 Gazebo 分别构建和运行；Stonefish 已加入 `COLCON_IGNORE`。Gazebo 两份 ROS 2 包的差异及构建前同步步骤见仓库总览第 4 节。
+
+---
+
 # TeleaquaH4Z 仿真工作区
 
 本仓库用于维护 TeleaquaH4Z / TeleaquaH8 在 **PX4 + Gazebo Harmonic + ROS 2 Humble** 场景中的仿真代码与资源。当前仓库同时包含 ROS 2 workspace 和 Gazebo/PX4 外部资源：

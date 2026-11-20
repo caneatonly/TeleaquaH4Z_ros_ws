@@ -110,3 +110,12 @@ cd "$HOME/TeleaquaH4Z_ros_ws/teleaqua-resources"
 - `src/px4_msgs/` has its own AGENTS guidance.
 - `teleaqua-resources/plugins/` has its own AGENTS guidance.
 - The historical `teleaqua-resources/AGENTS.md` guidance is merged here so root-level agents understand both the ROS workspace and the external simulation resource tree.
+
+## Stonefish integration
+
+- `stonefish/` contains the complete tracked Stonefish source snapshot and historical materials. See `docs/repository_overview.md`.
+- Build Stonefish from `stonefish/` with its own CMake/scripts, not root colcon. Keep `stonefish/COLCON_IGNORE`.
+- Source baseline and imported branch supplements are recorded in `stonefish/IMPORT_PROVENANCE.md` and `docs/stonefish_version_resolution.md`. Do not overwrite this subtree with a branch archive without reviewing integration changes.
+- The current gamepad instructions are in `docs/stonefish_gamepad.md`. Update `docs/stonefish_validation.md` only with checks actually executed.
+- Generated TeleH4Z OBJ meshes are intentional delivery assets. Keep their precise ignore-rule exceptions and `Tests/Data/teleh4z_mesh_manifest.json` provenance. Do not replace them with placeholders for a research run.
+- `src/teleh4z_manager` and `teleaqua-resources/ros2_packages/teleh4z_manager` are different existing copies. Review their documented synchronization step before Gazebo gamepad builds.

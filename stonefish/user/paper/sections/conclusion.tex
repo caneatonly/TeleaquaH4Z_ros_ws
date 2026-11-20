@@ -1,0 +1,45 @@
+%==============================================================================
+% SECTION VI: CONCLUSION
+%==============================================================================
+
+\section{Conclusion}
+
+%------------------------------------------------------------------------------
+% Summary of Contributions
+%------------------------------------------------------------------------------
+\subsection{Summary}
+
+This paper presented HybridPropeller, a physics-based unified propulsion model for aerial-aquatic cross-domain robots. Our key contributions include:
+
+\begin{enumerate}
+    \item A mesh-based precise submersion calculation method that accurately determines propeller environment state
+    \item Continuous density-ratio thrust blending for smooth transition at the air-water interface
+    \item A novel Froude-number-based ventilation effect model capturing air entrainment during water exit
+    \item SIMD-optimized implementation achieving real-time performance with 29$\times$ speedup
+    \item A multi-phase control strategy with environment-adaptive PID parameters
+    \item Comprehensive validation through simulation-to-real comparison
+\end{enumerate}
+
+Experimental results demonstrate that our model achieves smooth thrust transition with position RMSE below 0.15 m during transition phases and thrust correlation above 0.95 compared to real robot data.
+
+%------------------------------------------------------------------------------
+% Limitations and Future Work
+%------------------------------------------------------------------------------
+\subsection{Limitations and Future Work}
+
+Current limitations include:
+\begin{itemize}
+    \item The ventilation model uses simplified relationships; more detailed CFD validation could improve accuracy
+    \item The mesh-based approach has computational overhead; adaptive sampling could reduce this
+    \item Validation is limited to specific robot configurations and environmental conditions
+\end{itemize}
+
+Future work directions:
+\begin{itemize}
+    \item Integration with model predictive control for optimal transition trajectories
+    \item Extension to other cross-domain vehicle configurations (e.g., fixed-wing hybrids)
+    \item Machine learning approaches for parameter adaptation
+    \item Hardware-in-the-loop testing with real propulsion systems
+\end{itemize}
+
+The HybridPropeller model and its Stonefish implementation are available as open-source software to support the cross-domain robotics research community.

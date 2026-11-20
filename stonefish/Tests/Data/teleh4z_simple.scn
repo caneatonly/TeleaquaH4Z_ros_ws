@@ -1,0 +1,120 @@
+<?xml version="1.0"?>
+<!-- Simple Teleh4z Test Scenario -->
+<scenario>
+    <!-- Environment -->
+    <environment>
+        <ned latitude="41.77737" longitude="3.03376"/>
+        <ocean>
+            <water density="1025.0" jerlov="0.25"/>
+            <waves height="0.0"/>
+        </ocean>
+        <atmosphere>
+            <sun azimuth="120.0" elevation="50.0"/>
+        </atmosphere>
+    </environment>
+
+    <!-- Materials -->
+    <materials>
+        <material name="CarbonFiber" density="1600.0" restitution="0.3"/>
+        <material name="Plastic" density="1200.0" restitution="0.5"/>
+        <material name="Aluminium" density="2700.0" restitution="0.7"/>
+        <material name="Neutral" density="1000.0" restitution="0.5"/>
+    </materials>
+
+    <!-- Looks -->
+    <looks>
+        <look name="body_color" rgb="0.15 0.15 0.15" roughness="0.4" metalness="0.3"/>
+        <look name="buoyancy_shell" rgb="0.9 0.9 0.2" roughness="0.5" metalness="0.0"/>
+        <look name="arm_color" rgb="0.2 0.2 0.2" roughness="0.3" metalness="0.5"/>
+    </looks>
+
+    <!-- Robot Definition - With physics enabled for testing -->
+    <robot name="teleh4z" fixed="false" self_collisions="false">
+
+        <!-- Base Link -->
+        <base_link name="base_link" type="compound" physics="submerged">
+            <external_part name="body_main" type="model" physics="submerged" buoyant="true">
+                <physical>
+                    <mesh filename="teleh4z_body.obj" scale="1.0"/>
+                    <thickness value="0.002"/>
+                    <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+                </physical>
+                <material name="CarbonFiber"/>
+                <look name="body_color"/>
+                <compound_transform rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+            </external_part>
+
+            <external_part name="buoyancy_shell" type="model" physics="submerged" buoyant="true">
+                <physical>
+                    <mesh filename="teleh4z_buoyancy_shell.obj" scale="1.0"/>
+                    <thickness value="0.002"/>
+                    <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+                </physical>
+                <material name="Plastic"/>
+                <look name="buoyancy_shell"/>
+                <compound_transform rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+            </external_part>
+        </base_link>
+
+        <!-- Right Arm -->
+        <link name="arm_right_link" type="model" physics="submerged">
+            <physical>
+                <mesh filename="teleh4z_arm_right.obj" scale="1.0"/>
+                <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+            </physical>
+            <material name="CarbonFiber"/>
+            <look name="arm_color"/>
+        </link>
+
+        <joint name="arm_right_joint" type="revolute">
+            <parent name="base_link"/>
+            <child name="arm_right_link"/>
+            <origin xyz="0.0219 -0.0445 0.0705" rpy="0.0 0.0 0.0"/>
+            <axis xyz="-1.0 0.0 0.0"/>
+            <limits min="0.0" max="1.5708"/>
+        </joint>
+
+        <!-- Left Arm -->
+        <link name="arm_left_link" type="model" physics="submerged">
+            <physical>
+                <mesh filename="teleh4z_arm_left.obj" scale="1.0"/>
+                <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>
+            </physical>
+            <material name="CarbonFiber"/>
+            <look name="arm_color"/>
+        </link>
+
+        <joint name="arm_left_joint" type="revolute">
+            <parent name="base_link"/>
+            <child name="arm_left_link"/>
+            <origin xyz="0.0219 0.0445 0.0705" rpy="0.0 0.0 0.0"/>
+            <axis xyz="1.0 0.0 0.0"/>
+            <limits min="0.0" max="1.5708"/>
+        </joint>
+
+        <!-- Sensors -->
+        <sensor name="imu" type="imu" rate="100.0">
+            <link name="base_link"/>
+            <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+        </sensor>
+
+        <sensor name="pressure" type="pressure" rate="20.0">
+            <link name="base_link"/>
+            <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+        </sensor>
+
+        <!-- Actuators -->
+        <actuator name="arm_left_servo" type="servo">
+            <joint name="arm_left_joint"/>
+            <controller position_gain="1.0" velocity_gain="1.0" max_torque="50.0"/>
+        </actuator>
+
+        <actuator name="arm_right_servo" type="servo">
+            <joint name="arm_right_joint"/>
+            <controller position_gain="1.0" velocity_gain="1.0" max_torque="50.0"/>
+        </actuator>
+
+        <!-- World Transform - Position in water, rotated to correct orientation -->
+        <world_transform rpy="3.14159 0.0 0.0" xyz="0.0 0.0 0.0"/>
+    </robot>
+</scenario>

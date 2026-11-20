@@ -1,0 +1,312 @@
+{
+  "description": "Generated from real Gazebo CAD assets, not placeholders",
+  "packages": {
+    "numpy": "2.0.2",
+    "trimesh": "4.12.2",
+    "pycollada": "0.9.3",
+    "fast-simplification": "0.1.10"
+  },
+  "target_faces": 20000,
+  "meshes": [
+    {
+      "source": "body_main_colored.dae",
+      "source_sha256": "aee3a9cfcd4a608b14a2aecc713e8c4550c72030e46204f6eef8b235aa049cbe",
+      "output": "teleh4z_body.obj",
+      "output_sha256": "4b6df868508083a408056e3c8e8747529e6b76e64dd28843b40d9341501bf61a",
+      "vertices": 41530,
+      "faces": 31380,
+      "bounds_m": [
+        [
+          -0.1460352823423019,
+          -0.055075038224458694,
+          -0.034254901111125946
+        ],
+        [
+          0.14398092177642674,
+          0.0549234114587307,
+          0.08220887184143066
+        ]
+      ]
+    },
+    {
+      "source": "body_main_colored.dae",
+      "source_sha256": "aee3a9cfcd4a608b14a2aecc713e8c4550c72030e46204f6eef8b235aa049cbe",
+      "output": "teleh4z_body_simple.obj",
+      "output_sha256": "51016a311b69b106b166a55edc5354ecd67c58d470972675123273333b69bc3c",
+      "vertices": 21052,
+      "faces": 20000,
+      "bounds_m": [
+        [
+          -0.1460352823423019,
+          -0.055075038224458694,
+          -0.034254901111125946
+        ],
+        [
+          0.14398092177642674,
+          0.0549234114587307,
+          0.08220887184143066
+        ]
+      ]
+    },
+    {
+      "source": "buoyancy_shell_colored.dae",
+      "source_sha256": "02056f8aa9e65be371b7e2ae7ba6e982e53f7c01dbb240908aa8c4eaa9c63e0d",
+      "output": "teleh4z_buoyancy_shell.obj",
+      "output_sha256": "f43cbde63d1586d26729c2ba1b47895d897216115b93a391bd6cfc43bf17a777",
+      "vertices": 119331,
+      "faces": 46978,
+      "bounds_m": [
+        [
+          -0.19957320392131805,
+          -0.08216624706983566,
+          -0.022801870480179787
+        ],
+        [
+          0.17757120728492737,
+          0.08183162659406662,
+          0.09637492150068283
+        ]
+      ]
+    },
+    {
+      "source": "buoyancy_shell_colored.dae",
+      "source_sha256": "02056f8aa9e65be371b7e2ae7ba6e982e53f7c01dbb240908aa8c4eaa9c63e0d",
+      "output": "teleh4z_buoyancy_shell_simple.obj",
+      "output_sha256": "3cbefd86f44bb7bc95c50294169d7d39071388620d1dabd818bae2c3b694471a",
+      "vertices": 19582,
+      "faces": 20000,
+      "bounds_m": [
+        [
+          -0.19957320392131805,
+          -0.08216624706983566,
+          -0.022801870480179787
+        ],
+        [
+          0.17757120728492737,
+          0.08183162659406662,
+          0.09637492150068283
+        ]
+      ]
+    },
+    {
+      "source": "arm_left_colored.dae",
+      "source_sha256": "40565f6fe646d4a6209671526e33b8d89e38ac18cb884bac228300bd09d374dd",
+      "output": "teleh4z_arm_left.obj",
+      "output_sha256": "a57919103095a3afb65b8d0508729880bf50eb46a91ce4cf9416f0a7b3529705",
+      "vertices": 32476,
+      "faces": 12399,
+      "bounds_m": [
+        [
+          -0.12776340544223785,
+          -0.017577940598130226,
+          -0.09871833771467209
+        ],
+        [
+          0.09238772839307785,
+          0.0228232704102993,
+          0.005989551078528166
+        ]
+      ]
+    },
+    {
+      "source": "arm_left_colored.dae",
+      "source_sha256": "40565f6fe646d4a6209671526e33b8d89e38ac18cb884bac228300bd09d374dd",
+      "output": "teleh4z_arm_left_simple.obj",
+      "output_sha256": "a57919103095a3afb65b8d0508729880bf50eb46a91ce4cf9416f0a7b3529705",
+      "vertices": 32476,
+      "faces": 12399,
+      "bounds_m": [
+        [
+          -0.12776340544223785,
+          -0.017577940598130226,
+          -0.09871833771467209
+        ],
+        [
+          0.09238772839307785,
+          0.0228232704102993,
+          0.005989551078528166
+        ]
+      ]
+    },
+    {
+      "source": "arm_right_colored.dae",
+      "source_sha256": "78c826a3a59ed9616f539879a59fbff21bf3af697109ca768200271a93734723",
+      "output": "teleh4z_arm_right.obj",
+      "output_sha256": "c21925013f49b1029a098c124908b619e4ab2394e3d3b8ef0891c79d44d554dd",
+      "vertices": 32448,
+      "faces": 12399,
+      "bounds_m": [
+        [
+          -0.12822170555591583,
+          -0.022621389478445053,
+          -0.09892206639051437
+        ],
+        [
+          0.09185396879911423,
+          0.017785189673304558,
+          0.005789637099951506
+        ]
+      ]
+    },
+    {
+      "source": "arm_right_colored.dae",
+      "source_sha256": "78c826a3a59ed9616f539879a59fbff21bf3af697109ca768200271a93734723",
+      "output": "teleh4z_arm_right_simple.obj",
+      "output_sha256": "c21925013f49b1029a098c124908b619e4ab2394e3d3b8ef0891c79d44d554dd",
+      "vertices": 32448,
+      "faces": 12399,
+      "bounds_m": [
+        [
+          -0.12822170555591583,
+          -0.022621389478445053,
+          -0.09892206639051437
+        ],
+        [
+          0.09185396879911423,
+          0.017785189673304558,
+          0.005789637099951506
+        ]
+      ]
+    },
+    {
+      "source": "camera.stl",
+      "source_sha256": "a4ad84aaac9184f787a55eb375e6ca7fb67c00b2a4dee562efa877880e53035c",
+      "output": "teleh4z_camera.obj",
+      "output_sha256": "f2466ff6d1f7b62c3798b5384ff09575fbcd0a8e6d9bf25fb2492897a1cd3386",
+      "vertices": 1267,
+      "faces": 2546,
+      "bounds_m": [
+        [
+          -0.025310996919870377,
+          -0.015375656075775623,
+          -0.015184181742370129
+        ],
+        [
+          0.009938785806298256,
+          0.014623957686126232,
+          0.019895363599061966
+        ]
+      ]
+    },
+    {
+      "source": "waterprop_mont.stl",
+      "source_sha256": "0af9a0858ddd8a1266c1b46e24e97aa17bb71b0885442b7734df22ff236049bf",
+      "output": "teleh4z_waterprop_mount.obj",
+      "output_sha256": "3bcd6bff8dc6dc5997feece58d3e64767635c33b899e99847135dabeec35ac38",
+      "vertices": 1367,
+      "faces": 2850,
+      "bounds_m": [
+        [
+          -0.004999995231628418,
+          -0.012314004823565483,
+          -0.012081705965101719
+        ],
+        [
+          0.03750975430011749,
+          0.01218568067997694,
+          0.015115689486265182
+        ]
+      ]
+    },
+    {
+      "source": "waterprop.stl",
+      "source_sha256": "f3bc8a437b6effe9f2f652e7051b65830219b4b1f83e957cc7b901161a340ebb",
+      "output": "teleh4z_waterprop.obj",
+      "output_sha256": "0c3535c6cad7aa8a41b0f8a45ddcc6eb74a0454b520e61d1a28d0a43995063e8",
+      "vertices": 20632,
+      "faces": 41664,
+      "bounds_m": [
+        [
+          -0.005061611533164978,
+          -0.015414652414619923,
+          -0.015395103022456169
+        ],
+        [
+          0.0016058029141277075,
+          0.015369506552815437,
+          0.01538905594497919
+        ]
+      ]
+    },
+    {
+      "source": "airprop_leftfront.stl",
+      "source_sha256": "bad72cc09a0050abe46ed8416abc755f98d335f484cd6f727b11a4dcb0f24ddf",
+      "output": "teleh4z_airprop_leftfront.obj",
+      "output_sha256": "c9908df351e1791bd4d1b52cc017b00c44709311abb9bf09ed3fa8ca1017ef8c",
+      "vertices": 6965,
+      "faces": 13922,
+      "bounds_m": [
+        [
+          -0.03462138772010803,
+          -0.006434096489101648,
+          -0.0552690327167511
+        ],
+        [
+          0.06384015083312988,
+          0.0017963629215955734,
+          0.0564427450299263
+        ]
+      ]
+    },
+    {
+      "source": "airprop_leftback.stl",
+      "source_sha256": "91e329027a75b2922dcdc7be01315b69886efb6d38a58ea5a593e11b5a0bf65e",
+      "output": "teleh4z_airprop_leftback.obj",
+      "output_sha256": "b9bc60fc13730db5d66b19a44715e3528afa14bd474e2729b5dcc03682860610",
+      "vertices": 6965,
+      "faces": 13922,
+      "bounds_m": [
+        [
+          -0.03429017215967178,
+          -0.006284213159233332,
+          -0.05483738332986832
+        ],
+        [
+          0.06417136639356613,
+          0.00194624625146389,
+          0.05687439441680908
+        ]
+      ]
+    },
+    {
+      "source": "airprop_rightfront.stl",
+      "source_sha256": "b3dcba87f5d06cdb475c213de9c874775bbcc6e80f94efa44212c93c82e198a3",
+      "output": "teleh4z_airprop_rightfront.obj",
+      "output_sha256": "d270b8493fa8055cf765ea3f7951c2fb173e27f15a12533dda53cea2a4bec479",
+      "vertices": 6965,
+      "faces": 13922,
+      "bounds_m": [
+        [
+          -0.03486140817403793,
+          0.00023772334679961205,
+          -0.05675419792532921
+        ],
+        [
+          0.06360013037919998,
+          0.008468182757496834,
+          0.05495757982134819
+        ]
+      ]
+    },
+    {
+      "source": "airprop_rightback.stl",
+      "source_sha256": "7c97242f5f44e1ed80682d845a3de4c2ce0583495f3c5f99c7030175a91ad5b6",
+      "output": "teleh4z_airprop_rightback.obj",
+      "output_sha256": "9789ac485888edc048af33ef98d7aba7cbebde16e67c164fa799cb6b8dde39ee",
+      "vertices": 6965,
+      "faces": 13922,
+      "bounds_m": [
+        [
+          -0.034719742834568024,
+          0.00015325983986258507,
+          -0.05675826594233513
+        ],
+        [
+          0.06374179571866989,
+          0.008383719250559807,
+          0.05495351180434227
+        ]
+      ]
+    }
+  ]
+}

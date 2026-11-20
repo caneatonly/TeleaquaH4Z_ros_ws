@@ -1,0 +1,75 @@
+%==============================================================================
+% SECTION II: RELATED WORK
+%==============================================================================
+
+\section{Related Work}
+
+%------------------------------------------------------------------------------
+% Cross-Domain Robot Platforms
+%------------------------------------------------------------------------------
+\subsection{Cross-Domain Robot Platforms}
+
+The development of aerial-aquatic vehicles has attracted increasing research interest. Early designs such as the Flying Fish~\cite{flying_fish} demonstrated the feasibility of water surface operations with aerial capability. More recent platforms include:
+
+\textbf{Naviator}~\cite{naviator}: A multi-rotor vehicle capable of underwater operation and water-air transition, using separate propulsion systems for each domain.
+
+\textbf{Loon Copter}~\cite{loon_copter}: A quadrotor with buoyancy control for surface operations and underwater navigation, achieving successful water-air transitions.
+
+\textbf{TJ-FlyingFish}~\cite{tj_flyingfish}: A terrestrial-aerial-aquatic vehicle with reconfigurable propulsion, demonstrating multi-domain capability.
+
+These platforms demonstrate the feasibility of cross-domain operations but typically rely on either dual propulsion systems or simplified thrust models that do not capture the continuous physics of the transition process.
+
+%------------------------------------------------------------------------------
+% Propulsion Modeling
+%------------------------------------------------------------------------------
+\subsection{Propulsion Modeling for Cross-Domain Vehicles}
+
+Propulsion modeling for cross-domain vehicles must address the significant differences between aerial and aquatic environments.
+
+\textbf{Aerial Propeller Models}: Standard models assume constant air density and use momentum theory or blade element methods~\cite{aerial_propeller}. The thrust is typically modeled as:
+\begin{equation}
+T_{air} = k_t \rho_{air} n^2 D^4
+\end{equation}
+where $k_t$ is the thrust coefficient, $n$ is rotational speed, and $D$ is propeller diameter.
+
+\textbf{Underwater Thruster Models}: Marine thrusters use similar formulations but account for water density and often include dynamic effects~\cite{underwater_thruster}:
+\begin{equation}
+T_{water} = \rho_{water} D^3 |n| (D k_{t0} n + \alpha u)
+\end{equation}
+where $u$ is the incoming flow velocity and $\alpha$ is an advance coefficient.
+
+\textbf{Cross-Domain Models}: Limited work exists on unified models for cross-domain propulsion. Chen et al.~\cite{chen_cross_domain} proposed a binary switching approach that toggles between aerial and underwater modes. This creates thrust discontinuity during transition. To the best of our knowledge, no existing model provides continuous, physics-based thrust transition with ventilation effect modeling.
+
+%------------------------------------------------------------------------------
+% Simulation Tools
+%------------------------------------------------------------------------------
+\subsection{Marine Robotics Simulation}
+
+Accurate simulation is essential for cross-domain robot development due to the complexity and risk of real-world testing.
+
+\textbf{Gazebo}~\cite{gazebo}: A widely-used robotics simulator with plugins for underwater dynamics (UUV Simulator~\cite{uuv_simulator}). However, it lacks native support for cross-domain propulsion modeling.
+
+\textbf{Stonefish}~\cite{stonefish_original}: An advanced open-source simulation tool specifically designed for marine robotics, featuring realistic hydrodynamics, ocean environment modeling, and sensor simulation. Our work extends Stonefish with the HybridPropeller model.
+
+\textbf{Other Tools}: Simulators such as UWSim~\cite{uwsim} and DAVE~\cite{dave} provide underwater simulation capabilities but do not address the air-water transition problem.
+
+%------------------------------------------------------------------------------
+% Ventilation Effects
+%------------------------------------------------------------------------------
+\subsection{Ventilation and Air Entrainment}
+
+When a propeller exits water, it can draw air into the fluid, creating a mixed-density region known as ventilation~\cite{ventilation_review}. This phenomenon:
+
+\begin{itemize}
+    \item Reduces effective fluid density
+    \item Decreases thrust generation efficiency
+    \item Creates unsteady loading on the propeller
+\end{itemize}
+
+Ventilation is well-studied in marine propeller literature~\cite{marine_ventilation} but has not been adequately addressed in cross-domain robotics. The Froude number:
+\begin{equation}
+Fr = \frac{\omega R}{\sqrt{g d}}
+\end{equation}
+where $\omega$ is angular velocity, $R$ is propeller radius, $g$ is gravity, and $d$ is depth, characterizes the ventilation intensity~\cite{froude_ventilation}.
+
+Our model incorporates Froude-number-based ventilation modeling to capture this critical effect during water exit.

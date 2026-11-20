@@ -1,0 +1,99 @@
+# Build directory
+build/
+build-docker/
+install/
+
+# Local virtual environments
+.venv/
+
+# Experiment logs (large data)
+Tests/FluidDynamicsTest/experiment_log/
+Tests/Teleh4zOceanVelocityControlTest/csv/
+Tests/Teleh4zZAxisCrossDomainTest/csv/
+Tests/Teleh4zZAxisCrossDomainTest/pic/
+Tests/Teleh4zDynamicsValidation/comparison_plots
+Tests/Teleh4zStaticFreeSurfaceTest/analysis
+Tests/Teleh4zStaticFreeSurfaceTest/csv
+user/thesis
+user/paper/results
+user/paper/data
+user/paper/protocols
+
+# Compiled Object files
+*.o
+*.obj
+*.pyc
+__pycache__/
+*.slo
+*.lo
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Compiled Static libraries
+*.a
+*.lib
+*.lai
+*.la
+
+# Executables
+*.exe
+*.out
+*.app
+*.bin
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+
+# IDE
+.codex/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.synctex.gz
+user/paper/main.pdf
+
+# Root-level generated experiment outputs
+/teleh4z_z_axis_cross_domain.csv
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Delivery assets: OBJ here is geometry, not a compiler object.
+!/COLCON_IGNORE
+!/Tests/Data/teleh4z_body.obj
+!/Tests/Data/teleh4z_buoyancy_shell.obj
+!/Tests/Data/teleh4z_arm_left.obj
+!/Tests/Data/teleh4z_arm_right.obj
+!/Tests/Data/teleh4z_camera.obj
+!/Tests/Data/teleh4z_waterprop_mount.obj
+!/Tests/Data/teleh4z_waterprop.obj
+!/Tests/Data/teleh4z_airprop_leftfront.obj
+!/Tests/Data/teleh4z_airprop_leftback.obj
+!/Tests/Data/teleh4z_airprop_rightfront.obj
+!/Tests/Data/teleh4z_airprop_rightback.obj
+!/Tests/Data/teleh4z_body_simple.obj
+!/Tests/Data/teleh4z_buoyancy_shell_simple.obj
+!/Tests/Data/teleh4z_arm_left_simple.obj
+!/Tests/Data/teleh4z_arm_right_simple.obj

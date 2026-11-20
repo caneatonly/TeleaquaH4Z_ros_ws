@@ -1,0 +1,72 @@
+%==============================================================================
+% SECTION I: INTRODUCTION
+%==============================================================================
+
+\section{Introduction}
+
+%------------------------------------------------------------------------------
+% Motivation
+%------------------------------------------------------------------------------
+\subsection{Motivation}
+
+Aerial-aquatic cross-domain robots represent an emerging class of unmanned systems capable of operating in both air and water environments~\cite{cross_domain_review}. These vehicles enable unique mission profiles such as:
+\begin{itemize}
+    \item Water surface surveillance followed by underwater inspection
+    \item Rapid aerial deployment to marine targets with subsequent diving operations
+    \item Environmental monitoring across atmospheric and aquatic domains
+\end{itemize}
+
+The transition between air and water poses significant engineering challenges. The density difference between air ($\rho_{air} \approx 1.225$ kg/m$^3$) and water ($\rho_{water} \approx 1025$ kg/m$^3$) creates a ratio of approximately 840:1, resulting in dramatically different propulsion requirements and dynamic behaviors.
+
+%------------------------------------------------------------------------------
+% Problem Statement
+%------------------------------------------------------------------------------
+\subsection{Problem Statement}
+
+Existing cross-domain propulsion systems typically employ one of two approaches:
+
+\textbf{Dual Propulsion Systems}: Separate aerial propellers and underwater thrusters are mounted on the vehicle, with mode switching during transition~\cite{dual_propulsion}. This approach increases weight, complexity, and maintenance requirements.
+
+\textbf{Single Propulsion with Binary Switching}: A single propeller operates in both environments with discrete mode switching~\cite{binary_switching}. However, this creates thrust discontinuity at the water-air interface, leading to:
+\begin{enumerate}
+    \item Control instability during transition
+    \item Mechanical stress from sudden load changes
+    \item Inaccurate simulation predictions
+\end{enumerate}
+
+The fundamental limitation of existing models is the lack of physics-based representation of the continuous transition process. When a propeller crosses the water surface, it experiences:
+\begin{itemize}
+    \item Gradual change in effective fluid density
+    \item Ventilation effects (air entrainment) during water exit
+    \item Complex fluid-structure interaction at the interface
+\end{itemize}
+
+Current simulation tools~\cite{gazebo, stonefish_original} lack unified actuator models that capture these phenomena, limiting their utility for cross-domain robot development.
+
+%------------------------------------------------------------------------------
+% Contributions
+%------------------------------------------------------------------------------
+\subsection{Contributions}
+
+This paper presents \textbf{HybridPropeller}, a physics-based unified propulsion model for cross-domain robots. Our main contributions are:
+
+\begin{enumerate}
+    \item \textbf{Mesh-based Submersion Calculation}: A precise method for computing propeller submersion ratio using triangle mesh analysis, enabling accurate environment detection.
+
+    \item \textbf{Continuous Density-Ratio Thrust Blending}: A smooth thrust transition model based on effective fluid density, eliminating discontinuity at the air-water interface.
+
+    \item \textbf{Ventilation Effect Modeling}: A novel approach to model air entrainment during propeller water exit, based on Froude number analysis.
+
+    \item \textbf{SIMD-Optimized Implementation}: Real-time capable algorithm with OpenMP and AVX2 acceleration, achieving 29$\times$ speedup over baseline.
+
+    \item \textbf{Cross-Domain Control Strategy}: Multi-phase PID parameter switching with environment-adaptive control for stable transition.
+
+    \item \textbf{Simulation-to-Real Validation}: Comprehensive validation framework using Stonefish simulator and Teleh4z robot experimental data.
+\end{enumerate}
+
+%------------------------------------------------------------------------------
+% Paper Organization
+%------------------------------------------------------------------------------
+\subsection{Paper Organization}
+
+The remainder of this paper is organized as follows. Section~II reviews related work in cross-domain robotics and propulsion modeling. Section~III presents the HybridPropeller model with mathematical formulation. Section~IV describes the cross-domain control strategy. Section~V presents simulation and experimental validation results. Section~VI concludes with discussion and future work directions.

@@ -1,0 +1,154 @@
+%==============================================================================
+% SECTION IV: CROSS-DOMAIN CONTROL STRATEGY
+%==============================================================================
+
+\section{Cross-Domain Control Strategy}
+
+This section describes the control architecture for stable cross-domain operation using the HybridPropeller model.
+
+%------------------------------------------------------------------------------
+% Control Architecture Overview
+%------------------------------------------------------------------------------
+\subsection{Control Architecture Overview}
+
+The cross-domain control system must handle:
+\begin{itemize}
+    \item Significantly different dynamics in air vs. water
+    \item Transition phase with mixed-domain propulsion
+    \item Environment detection and mode switching
+\end{itemize}
+
+Our control architecture consists of:
+\begin{enumerate}
+    \item \textbf{Environment Detector}: Determines current domain (air/transition/water)
+    \item \textbf{Parameter Selector}: Chooses appropriate PID gains
+    \item \textbf{Throttle Limiter}: Adjusts maximum thrust based on domain
+    \item \textbf{Mixer}: Converts control commands to individual propeller thrusts
+\end{enumerate}
+
+%------------------------------------------------------------------------------
+% Multi-Phase PID Parameter Switching
+%------------------------------------------------------------------------------
+\subsection{Multi-Phase PID Parameter Switching}
+
+The control system uses three distinct parameter sets optimized for each phase:
+
+\textbf{Aerial Phase} ($\sigma = 0$):
+\begin{table}[h]
+\centering
+\caption{PID Parameters for Aerial Phase}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Controller} & $K_p$ & $K_i$ & $K_d$ \\
+\hline
+Altitude & 0.5 & 1.0 & 0.5 \\
+Roll & 0.2 & 0.0 & 0.1 \\
+Pitch & 0.2 & 0.0 & 0.1 \\
+Yaw Rate & 0.5 & 0.0 & 0.1 \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Underwater Phase} ($\sigma = 1$):
+\begin{table}[h]
+\centering
+\caption{PID Parameters for Underwater Phase}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Controller} & $K_p$ & $K_i$ & $K_d$ \\
+\hline
+Depth & 1.5 & 1.5 & 0.0 \\
+Roll & 0.2 & 0.0 & 0.1 \\
+Pitch & 0.2 & 0.0 & 0.1 \\
+Yaw Rate & 0.5 & 0.0 & 0.1 \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Transition Phase} ($0 < \sigma < 1$):
+\begin{table}[h]
+\centering
+\caption{PID Parameters for Transition Phase}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Controller} & $K_p$ & $K_i$ & $K_d$ \\
+\hline
+Altitude/Depth & 0.5 & 1.0 & 0.5 \\
+Roll & 0.15 & 0.0 & 0.1 \\
+Pitch & 0.15 & 0.0 & 0.1 \\
+Yaw Rate & 0.4 & 0.0 & 0.1 \\
+\hline
+\end{tabular}
+\end{table}
+
+The transition parameters are more conservative to ensure stability during the uncertain dynamics of the interface crossing.
+
+%------------------------------------------------------------------------------
+% Environment Detection
+%------------------------------------------------------------------------------
+\subsection{Environment Detection Based on Propeller State}
+
+The environment is determined by counting the number of submerged propellers:
+
+\begin{equation}
+n_{submerged} = \sum_{i=1}^{4} \mathbb{1}[\sigma_i > 0.5]
+\end{equation}
+
+The current mode is then:
+\begin{equation}
+mode = \begin{cases}
+\text{AIR} & n_{submerged} = 0 \\
+\text{TRANSITION} & 0 < n_{submerged} < 4 \\
+\text{WATER} & n_{submerged} = 4
+\end{cases}
+\end{equation}
+
+To prevent rapid switching, we apply hysteresis:
+\begin{itemize}
+    \item AIR $\rightarrow$ TRANSITION: $n_{submerged} \geq 1$ for 0.5s
+    \item TRANSITION $\rightarrow$ WATER: $n_{submerged} = 4$ for 0.3s
+    \item WATER $\rightarrow$ TRANSITION: $n_{submerged} < 4$ for 0.5s
+    \item TRANSITION $\rightarrow$ AIR: $n_{submerged} = 0$ for 0.3s
+\end{itemize}
+
+%------------------------------------------------------------------------------
+% Dynamic Throttle Limiting
+%------------------------------------------------------------------------------
+\subsection{Dynamic Throttle Limiting}
+
+The maximum thrust capability differs significantly between air and water due to density differences. We implement dynamic throttle limiting:
+
+\begin{equation}
+T_{max} = T_{max,air} + (T_{max,water} - T_{max,air}) \cdot \bar{\sigma}
+\end{equation}
+
+where $\bar{\sigma}$ is the average submersion ratio across all propellers.
+
+This ensures:
+\begin{itemize}
+    \item Consistent control authority across domains
+    \item Smooth thrust scaling during transition
+    \item Prevention of excessive thrust in water (which could cause instability)
+\end{itemize}
+
+%------------------------------------------------------------------------------
+% Mission State Machine
+%------------------------------------------------------------------------------
+\subsection{Mission State Machine}
+
+For autonomous cross-domain missions, we implement a state machine:
+
+\begin{enumerate}
+    \item \textbf{INIT}: Initialize systems, check sensors
+    \item \textbf{TAKE\_OFF}: Aerial takeoff to cruise altitude
+    \item \textbf{CRUISE\_AIR}: Navigate to target location (aerial)
+    \item \textbf{DESCENT}: Descend to water surface
+    \item \textbf{DIVE}: Transition into water, dive to depth
+    \item \textbf{CRUISE\_WATER}: Navigate underwater
+    \item \textbf{ASCENT}: Return to surface
+    \item \textbf{TAKEOFF\_WATER}: Transition from water to air
+    \item \textbf{RETURN}: Return to base (aerial)
+    \item \textbf{LAND}: Final landing
+\end{enumerate}
+
+Each state has specific control objectives and parameter sets, enabling complex autonomous missions with multiple water entries and exits.

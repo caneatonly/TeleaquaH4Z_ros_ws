@@ -1,0 +1,51 @@
+flowchart LR
+    %% Gazebo/PX4 主闭环：PX4 输出电机角速度命令，插件据此计算推力。
+    %% PX4 内部 position -> attitude/rate -> allocator 保留为黑盒边界。
+
+    GZ_T["任务目标<br/>目标高度 z_ref"]
+    GZ_FB["Gazebo 状态反馈<br/>odometry：z、vz、姿态"]
+    GZ_RUN["ROS2 runner<br/>目标高度 -> PX4 TrajectorySetpoint"]
+    GZ_PX4["PX4 控制器 + allocator<br/>位置控制 -> 电机命令<br/>内部细节在 PX4 内"]
+    GZ_IF["ROS2 / PX4 / Gazebo 接口<br/>command/motor_speed<br/>每桨角速度命令（rad/s）"]
+
+    subgraph GZ_A["HybridAirPropellerModel（每个桨）"]
+        GZ_CMD["角速度命令"]
+        GZ_OMEGA["转速动态/滤波<br/>command -> omega"]
+        GZ_FORCE["空气/水下推力模型<br/>thrust、torque ~ omega²"]
+        GZ_MIX["浸没率混合<br/>空气/水下系数 -> 最终 thrust/torque"]
+        GZ_RPM["RPM = omega × 30 / π<br/>仅用于诊断/日志"]
+        GZ_CMD --> GZ_OMEGA --> GZ_FORCE --> GZ_MIX
+        GZ_OMEGA -. "观测换算" .-> GZ_RPM
+    end
+
+    GZ_W["Gazebo 力/力矩汇总<br/>推进器 + 水动力"]
+    GZ_PHYS["Gazebo 物理引擎<br/>刚体积分"]
+    GZ_LOG["日志<br/>z_ref、omega/RPM、thrust、姿态"]
+
+    GZ_T -->|z_ref| GZ_RUN
+    GZ_FB -->|odometry 反馈| GZ_RUN
+    GZ_RUN -->|TrajectorySetpoint| GZ_PX4
+    GZ_PX4 -->|执行器输出| GZ_IF
+    GZ_IF -->|每桨角速度命令| GZ_CMD
+    GZ_MIX -->|最终推力/力矩| GZ_W
+    GZ_W -->|净 wrench| GZ_PHYS
+    GZ_PHYS --> GZ_FB
+    GZ_RUN -. "任务日志" .-> GZ_LOG
+    GZ_OMEGA -. "omega/RPM 记录" .-> GZ_LOG
+    GZ_MIX -. "thrust 记录" .-> GZ_LOG
+
+    classDef target fill:#fff2cc,stroke:#bf9000,color:#111111;
+    classDef feedback fill:#eadcf8,stroke:#674ea7,color:#111111;
+    classDef control fill:#d9e8ff,stroke:#2b62a3,color:#111111;
+    classDef interface fill:#ffe2bf,stroke:#b45f06,color:#111111;
+    classDef actuator fill:#ffe2bf,stroke:#b45f06,color:#111111;
+    classDef physics fill:#eeeeee,stroke:#666666,color:#111111;
+    classDef logger fill:#eadcf8,stroke:#674ea7,color:#111111;
+
+    class GZ_T target;
+    class GZ_FB feedback;
+    class GZ_RUN,GZ_PX4 control;
+    class GZ_IF interface;
+    class GZ_CMD,GZ_OMEGA,GZ_FORCE,GZ_MIX,GZ_RPM actuator;
+    class GZ_W,GZ_PHYS physics;
+    class GZ_LOG logger;

@@ -1,0 +1,161 @@
+%==============================================================================
+% SECTION III: HYBRID PROPELLER MODEL
+%==============================================================================
+
+\section{HybridPropeller Model}
+
+This section presents the mathematical formulation of the HybridPropeller model, including submersion calculation, thrust blending, and ventilation modeling.
+
+%------------------------------------------------------------------------------
+% Problem Formulation
+%------------------------------------------------------------------------------
+\subsection{Problem Formulation}
+
+Consider a propeller that may be partially or fully submerged in water. Let the propeller be represented by a triangular mesh $\mathcal{M}$ with $N$ triangles. The water surface is defined as the plane $z = z_{water}$ in the world frame.
+
+The key quantities to compute are:
+\begin{itemize}
+    \item $\sigma \in [0, 1]$: Submersion ratio (fraction of propeller in water)
+    \item $\rho_{eff}$: Effective fluid density experienced by the propeller
+    \item $T$: Total thrust generated
+    \item $\tau$: Total torque generated
+\end{itemize}
+
+%------------------------------------------------------------------------------
+% Mesh-Based Submersion Calculation
+%------------------------------------------------------------------------------
+\subsection{Mesh-Based Submersion Calculation}
+
+Unlike simple point-based methods that check only the propeller center, our approach computes the exact submerged area using mesh analysis.
+
+\textbf{Precomputation}: For each triangle $i$ with vertices $(p_1, p_2, p_3)$, we precompute:
+\begin{equation}
+A_i = \frac{1}{2} \| (p_2 - p_1) \times (p_3 - p_1) \|
+\end{equation}
+
+\textbf{Runtime Calculation}: At each timestep, for each triangle:
+\begin{enumerate}
+    \item Compute depth of each vertex: $d_j = z_{water} - z_j$ for $j \in \{1, 2, 3\}$
+    \item Classify triangle state:
+    \begin{itemize}
+        \item Fully above water: all $d_j < 0$
+        \item Fully submerged: all $d_j > 0$
+        \item Partially submerged: mixed signs
+    \end{itemize}
+    \item For partially submerged triangles, compute submerged area using polygon clipping
+\end{enumerate}
+
+\textbf{Submersion Ratio}:
+\begin{equation}
+\sigma = \frac{\sum_{i=1}^{N} A_{i,submerged}}{\sum_{i=1}^{N} A_i}
+\end{equation}
+
+\textbf{Optimization}: To achieve real-time performance, we employ:
+\begin{itemize}
+    \item OpenMP parallelization for triangle processing
+    \item AVX2 SIMD instructions for vector operations
+    \item Vertex sampling for large meshes (8000 vertices for hydrodynamics)
+\end{itemize}
+
+This achieves approximately 29$\times$ speedup compared to non-optimized implementation, enabling simulation at 1000 Hz update rate.
+
+%------------------------------------------------------------------------------
+% Thrust Blending with Density Ratio
+%------------------------------------------------------------------------------
+\subsection{Continuous Density-Ratio Thrust Blending}
+
+The effective fluid density is computed as:
+\begin{equation}
+\rho_{base} = \sigma \rho_{water} + (1 - \sigma) \rho_{air}
+\end{equation}
+
+However, during rapid transitions, the submersion ratio may oscillate due to wave motion and numerical noise. We apply a first-order low-pass filter:
+\begin{equation}
+\sigma_{filtered} = \alpha \sigma + (1 - \alpha) \sigma_{prev}
+\end{equation}
+where $\alpha$ is the filter coefficient (typically 0.1-0.3).
+
+The thrust from each domain is computed separately:
+
+\textbf{Aerial Thrust} (Propeller model):
+\begin{equation}
+T_{air} = k_{t,air} \rho_{air} n^2 D^4
+\end{equation}
+
+\textbf{Underwater Thrust} (FDThrust model):
+\begin{equation}
+T_{water} = \rho_{water} D^3 |n| (D k_{t0} n + \alpha u)
+\end{equation}
+
+The blended thrust is:
+\begin{equation}
+T = \sigma_{filtered} T_{water} + (1 - \sigma_{filtered}) T_{air}
+\end{equation}
+
+This formulation ensures:
+\begin{itemize}
+    \item Smooth transition at the interface
+    \item Correct thrust magnitude in each domain
+    \item No discontinuity or sudden jumps
+\end{itemize}
+
+%------------------------------------------------------------------------------
+% Ventilation Effect Modeling
+%------------------------------------------------------------------------------
+\subsection{Ventilation Effect Modeling}
+
+During water exit, the propeller experiences ventilation---air entrainment that reduces effective density. We model this using the Froude number.
+
+\textbf{Froude Number Calculation}:
+\begin{equation}
+Fr = \frac{|\omega| R}{\sqrt{g d_{eff}}}
+\end{equation}
+where:
+\begin{itemize}
+    \item $\omega$: Angular velocity (rad/s)
+    \item $R$: Propeller radius (m)
+    \item $g$: Gravitational acceleration (9.81 m/s$^2$)
+    \item $d_{eff}$: Effective depth of propeller center below surface
+\end{itemize}
+
+\textbf{Ventilation Effect}: The ventilation reduces effective density:
+\begin{equation}
+\sigma_{vent} = \min(Fr \cdot k_{vent}, \sigma_{vent,max})
+\end{equation}
+where $k_{vent}$ is a ventilation coefficient (typically 0.05-0.1) and $\sigma_{vent,max}$ limits the maximum effect (typically 0.3).
+
+\textbf{Final Effective Density}:
+\begin{equation}
+\rho_{eff} = \rho_{base} (1 - \sigma_{vent})
+\end{equation}
+
+This model captures the key observation that higher rotational speeds and shallower depths increase ventilation intensity.
+
+%------------------------------------------------------------------------------
+% Implementation Details
+%------------------------------------------------------------------------------
+\subsection{Implementation Details}
+
+The HybridPropeller is implemented as a unified actuator in the Stonefish simulation framework. Key implementation aspects:
+
+\textbf{Actuator Interface}: The model combines Thruster (underwater) and Propeller (aerial) actuators internally:
+\begin{verbatim}
+class HybridPropellerManager {
+    std::shared_ptr<Thruster> thruster_;
+    std::shared_ptr<Propeller> propeller_;
+    Scalar submergedRatio_;
+    Scalar effectiveDensity_;
+    // ...
+};
+\end{verbatim}
+
+\textbf{Update Cycle}: At each simulation step:
+\begin{enumerate}
+    \item Compute submersion ratio from mesh
+    \item Apply filtering and ventilation effects
+    \item Compute thrust from both models
+    \item Blend thrust based on submersion ratio
+    \item Apply combined force to rigid body
+\end{enumerate}
+
+\textbf{Computational Complexity}: The mesh-based submersion calculation has complexity $O(N)$ where $N$ is the number of mesh triangles. With vertex sampling to 8000 vertices and SIMD optimization, the computation time is approximately 0.1 ms per propeller at 1000 Hz simulation rate.
